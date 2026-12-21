@@ -31,15 +31,13 @@
   #instructorLoginBtn:hover{background:rgba(255,255,255,0.28);}
   .promo-gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none;}
   .promo-gallery::-webkit-scrollbar{display:none;}
-  .promo-card{flex:0 0 80%;max-width:340px;scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;}
-  .promo-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
-  .promo-body{padding:12px 14px 14px;}
-  .promo-title{font-size:15px;font-weight:700;color:var(--ink);}
-  .promo-text{font-size:13px;color:var(--muted);margin-top:4px;}
-  .promo-btn{display:inline-block;margin-top:10px;background:var(--sage);color:#fff;text-decoration:none;font-size:12px;font-weight:600;padding:7px 14px;border-radius:8px;}
-  .promo-dots{display:flex;justify-content:center;gap:6px;margin-top:8px;}
-  .promo-dots span{width:6px;height:6px;border-radius:50%;background:var(--line);}
-  .promo-dots span.on{background:var(--sage);}
+  .promo-gallery{gap:12px;}
+  .promo-card{flex:0 0 90%;max-width:640px;aspect-ratio:1.9/1;scroll-snap-align:start;border-radius:16px;overflow:hidden;background:var(--sage-dark);position:relative;display:block;text-decoration:none;color:#fff;}
+  .promo-card img{width:100%;height:100%;object-fit:cover;display:block;}
+  .promo-plain{position:absolute;inset:0;padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;background:linear-gradient(135deg,var(--sage-dark),var(--sage));}
+  .promo-title{font-size:22px;font-weight:700;line-height:1.15;}
+  .promo-text{font-size:13px;opacity:.9;}
+  .promo-btn{align-self:flex-start;margin-top:6px;border:1px solid #fff;color:#fff;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:6px 14px;border-radius:20px;}
   nav{display:flex;gap:4px;}
   nav button{background:rgba(255,255,255,.15);border:none;color:#fff;padding:10px 20px;font-size:14px;cursor:pointer;border-radius:8px 8px 0 0;opacity:.75;}
   nav button.active{background:var(--cream);color:var(--sage-dark);opacity:1;font-weight:600;}
@@ -141,6 +139,9 @@
 
   <!-- REQUEST FORM -->
   <section id="view-request" class="view active">
+    <div id="promoSection" style="display:none;margin-bottom:18px;">
+      <div id="promoGallery" class="promo-gallery"></div>
+    </div>
     <div class="confirm-msg" id="confirmMsg">Thanks! Your request has been submitted. You'll hear back once it's confirmed.</div>
     <div class="card">
       <h2>Request a Pilates Session</h2>
@@ -237,11 +238,6 @@
       </form>
     </div>
 
-    <div id="promoSection" style="display:none;margin-top:8px;">
-      <h2 style="font-size:17px;color:var(--sage-dark);margin:0 0 12px;">What's New</h2>
-      <div id="promoGallery" class="promo-gallery"></div>
-      <div id="promoDots" class="promo-dots"></div>
-    </div>
   </section>
 
   <!-- CLIENTS -->
@@ -308,7 +304,7 @@
 
     <div class="card">
       <h2>Promotions Gallery</h2>
-      <p class="hint" style="margin-top:0;">These swipeable cards appear at the bottom of the booking page. Photos are resized automatically.</p>
+      <p class="hint" style="margin-top:0;">These swipeable banners appear at the top of the booking page. Upload a finished banner image (about 1600 &times; 840 px) with your text already on it, and the whole banner becomes tappable if you add a link. With no photo, the title, text and button make a simple colored banner.</p>
       <div id="promoManagerList" style="margin-bottom:14px;"></div>
       <div class="row">
         <div class="field"><label>Title</label><input type="text" id="promo_title" placeholder="Holiday Special"></div>
@@ -1582,28 +1578,22 @@ function safeUrl(u){ return /^https?:\/\//i.test((u||'').trim()) ? u.trim() : ''
 function renderPromoGallery(){
   const sec=document.getElementById('promoSection');
   const gal=document.getElementById('promoGallery');
-  const dots=document.getElementById('promoDots');
   if(!sec||!gal) return;
   if(promos.length===0){ sec.style.display='none'; return; }
   sec.style.display='block';
   gal.innerHTML=promos.map(p=>{
     const url=safeUrl(p.link);
-    const open=url?'<a class="promo-card" style="text-decoration:none;color:inherit;" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">':'<div class="promo-card">';
+    const open=url?'<a class="promo-card" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">':'<div class="promo-card">';
     const close=url?'</a>':'</div>';
-    return open+
-      (p.image?'<img src="'+p.image+'" alt="">':'')+
-      '<div class="promo-body">'+
-        '<div class="promo-title">'+escapeHtml(p.title||'')+'</div>'+
-        (p.text?'<div class="promo-text">'+escapeHtml(p.text)+'</div>':'')+
-        (url&&p.btn?'<span class="promo-btn">'+escapeHtml(p.btn)+'</span>':'')+
-      '</div>'+close;
+    const inner=p.image
+      ? '<img src="'+p.image+'" alt="'+escapeHtml(p.title||'')+'">'
+      : '<div class="promo-plain">'+
+          '<div class="promo-title">'+escapeHtml(p.title||'')+'</div>'+
+          (p.text?'<div class="promo-text">'+escapeHtml(p.text)+'</div>':'')+
+          (p.btn?'<span class="promo-btn">'+escapeHtml(p.btn)+'</span>':'')+
+        '</div>';
+    return open+inner+close;
   }).join('');
-  dots.innerHTML=promos.map((_,i)=>'<span'+(i===0?' class="on"':'')+'></span>').join('');
-  gal.onscroll=function(){
-    const card=gal.querySelector('.promo-card'); if(!card) return;
-    const idx=Math.round(gal.scrollLeft/(card.offsetWidth+14));
-    dots.querySelectorAll('span').forEach((s,i)=>s.classList.toggle('on',i===idx));
-  };
 }
 
 function renderPromoManager(){
@@ -1649,7 +1639,7 @@ async function addPromo(){
   if(link&&!safeUrl(link)){ alert('The link must start with http:// or https://'); return; }
   let image='';
   if(file){
-    try{ image=await resizeImageFile(file,900); }
+    try{ image=await resizeImageFile(file,1200); }
     catch(e){ alert('Could not read that image.'); return; }
   }
   const items=promos.concat([{id:Date.now().toString(36),title,text,btn,link,image}]);
