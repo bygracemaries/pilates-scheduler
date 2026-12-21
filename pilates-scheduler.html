@@ -11,7 +11,6 @@
 <link rel="apple-touch-icon" href="icon.png">
 <style>
   :root{
-    /* ---- DEFAULT PALETTE (restore after holidays) ----
     --sage:#B9D3E9;
     --sage-dark:#3F6483;
     --cream:#faf6f1;
@@ -20,18 +19,6 @@
     --line:#e3ddd3;
     --pending:#d8a948;
     --confirmed:#6a9c7a;
-    --declined:#c46a6a;
-    ---- END DEFAULT PALETTE ---- */
-
-    /* ---- HOLIDAY PALETTE ---- */
-    --sage:#7d1f2e;
-    --sage-dark:#4a0f1a;
-    --cream:#fdf5f5;
-    --ink:#2e1a1a;
-    --muted:#8a7070;
-    --line:#e8d5d5;
-    --pending:#c47c2a;
-    --confirmed:#5a8a5a;
     --declined:#c46a6a;
   }
   *{box-sizing:border-box;}
@@ -42,6 +29,17 @@
   header p{margin:0 0 18px;font-size:13px;opacity:.9;}
   #instructorLoginBtn{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap;}
   #instructorLoginBtn:hover{background:rgba(255,255,255,0.28);}
+  .promo-gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none;}
+  .promo-gallery::-webkit-scrollbar{display:none;}
+  .promo-card{flex:0 0 80%;max-width:340px;scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;}
+  .promo-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
+  .promo-body{padding:12px 14px 14px;}
+  .promo-title{font-size:15px;font-weight:700;color:var(--ink);}
+  .promo-text{font-size:13px;color:var(--muted);margin-top:4px;}
+  .promo-btn{display:inline-block;margin-top:10px;background:var(--sage);color:#fff;text-decoration:none;font-size:12px;font-weight:600;padding:7px 14px;border-radius:8px;}
+  .promo-dots{display:flex;justify-content:center;gap:6px;margin-top:8px;}
+  .promo-dots span{width:6px;height:6px;border-radius:50%;background:var(--line);}
+  .promo-dots span.on{background:var(--sage);}
   nav{display:flex;gap:4px;}
   nav button{background:rgba(255,255,255,.15);border:none;color:#fff;padding:10px 20px;font-size:14px;cursor:pointer;border-radius:8px 8px 0 0;opacity:.75;}
   nav button.active{background:var(--cream);color:var(--sage-dark);opacity:1;font-weight:600;}
@@ -238,6 +236,12 @@
         <button type="submit" class="primary">Submit Request</button>
       </form>
     </div>
+
+    <div id="promoSection" style="display:none;margin-top:8px;">
+      <h2 style="font-size:17px;color:var(--sage-dark);margin:0 0 12px;">What's New</h2>
+      <div id="promoGallery" class="promo-gallery"></div>
+      <div id="promoDots" class="promo-dots"></div>
+    </div>
   </section>
 
   <!-- CLIENTS -->
@@ -245,7 +249,6 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <h2 style="margin:0;">Client Profiles</h2>
-        <button class="secondary small" onclick="lockDashboard()">Lock Dashboard</button>
       </div>
       <div style="margin-top:4px;margin-bottom:16px;">
         <input type="text" id="clientSearch" placeholder="Search by name or contact…" oninput="renderClients()" style="max-width:320px;">
@@ -263,7 +266,6 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="secondary small" onclick="openManualAdd()">+ Add Request Manually</button>
           <button class="secondary small" onclick="openExportModal()">Export Schedule</button>
-          <button class="secondary small" onclick="lockDashboard()">Lock Dashboard</button>
         </div>
       </div>
       <div style="margin-bottom:12px;">
@@ -302,6 +304,22 @@
           <span id="importStatus" style="font-size:13px;color:var(--confirmed);"></span>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>Promotions Gallery</h2>
+      <p class="hint" style="margin-top:0;">These swipeable cards appear at the bottom of the booking page. Photos are resized automatically.</p>
+      <div id="promoManagerList" style="margin-bottom:14px;"></div>
+      <div class="row">
+        <div class="field"><label>Title</label><input type="text" id="promo_title" placeholder="Holiday Special"></div>
+        <div class="field"><label>Short text (optional)</label><input type="text" id="promo_text" placeholder="Book 5 classes, get 1 free"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Button label (optional)</label><input type="text" id="promo_btn" placeholder="Learn more"></div>
+        <div class="field"><label>Button link (optional)</label><input type="text" id="promo_link" placeholder="https://..."></div>
+      </div>
+      <div class="field"><label>Photo</label><input type="file" id="promo_img" accept="image/*"></div>
+      <button type="button" class="secondary" onclick="addPromo()">+ Add to Gallery</button>
     </div>
 
     <div class="card">
@@ -519,7 +537,7 @@ let availSelectedDate = null; // date selected in avail editor
 function isDashboardUnlocked(){ return sessionStorage.getItem('dashboardUnlocked')==='true'; }
 
 function instructorLogin(){
-  if(isDashboardUnlocked()){ showView('dashboard'); return; }
+  if(isDashboardUnlocked()){ lockDashboard(); return; }
   const entered=prompt('Enter your instructor PIN:');
   if(entered===null) return;
   if(entered!==DASHBOARD_PIN){ alert('Incorrect PIN.'); return; }
@@ -527,7 +545,7 @@ function instructorLogin(){
   document.getElementById('tab-dashboard').style.display='';
   document.getElementById('tab-calendar').style.display='';
   document.getElementById('tab-clients').style.display='';
-  document.getElementById('instructorLoginBtn').textContent='Dashboard';
+  document.getElementById('instructorLoginBtn').textContent='Lock Dashboard';
   showView('dashboard');
 }
 
@@ -1546,6 +1564,106 @@ function formatTime(ts){
   const ampm=h>=12?'PM':'AM', h12=h%12===0?12:h%12;
   return h12+':'+pad(m)+' '+ampm;
 }
+// ---------- promotions gallery ----------
+const promosDoc = db.collection('settings').doc('promos');
+let promos = [];
+
+function startPromoSync(){
+  promosDoc.onSnapshot(function(doc){
+    const d = doc.exists ? doc.data() : {};
+    promos = Array.isArray(d.items) ? d.items : [];
+    renderPromoGallery();
+    renderPromoManager();
+  });
+}
+
+function safeUrl(u){ return /^https?:\/\//i.test((u||'').trim()) ? u.trim() : ''; }
+
+function renderPromoGallery(){
+  const sec=document.getElementById('promoSection');
+  const gal=document.getElementById('promoGallery');
+  const dots=document.getElementById('promoDots');
+  if(!sec||!gal) return;
+  if(promos.length===0){ sec.style.display='none'; return; }
+  sec.style.display='block';
+  gal.innerHTML=promos.map(p=>{
+    const url=safeUrl(p.link);
+    const open=url?'<a class="promo-card" style="text-decoration:none;color:inherit;" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">':'<div class="promo-card">';
+    const close=url?'</a>':'</div>';
+    return open+
+      (p.image?'<img src="'+p.image+'" alt="">':'')+
+      '<div class="promo-body">'+
+        '<div class="promo-title">'+escapeHtml(p.title||'')+'</div>'+
+        (p.text?'<div class="promo-text">'+escapeHtml(p.text)+'</div>':'')+
+        (url&&p.btn?'<span class="promo-btn">'+escapeHtml(p.btn)+'</span>':'')+
+      '</div>'+close;
+  }).join('');
+  dots.innerHTML=promos.map((_,i)=>'<span'+(i===0?' class="on"':'')+'></span>').join('');
+  gal.onscroll=function(){
+    const card=gal.querySelector('.promo-card'); if(!card) return;
+    const idx=Math.round(gal.scrollLeft/(card.offsetWidth+14));
+    dots.querySelectorAll('span').forEach((s,i)=>s.classList.toggle('on',i===idx));
+  };
+}
+
+function renderPromoManager(){
+  const el=document.getElementById('promoManagerList');
+  if(!el) return;
+  if(promos.length===0){ el.innerHTML='<div class="empty" style="padding:12px;">No promotions yet.</div>'; return; }
+  el.innerHTML=promos.map(p=>
+    '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);">'+
+      (p.image?'<img src="'+p.image+'" style="width:48px;height:36px;object-fit:cover;border-radius:6px;" alt="">':'<div style="width:48px;height:36px;"></div>')+
+      '<div style="flex:1;font-size:13px;font-weight:600;">'+escapeHtml(p.title||'(untitled)')+'</div>'+
+      '<button type="button" class="secondary small" onclick="removePromo(\''+p.id+'\')">Remove</button>'+
+    '</div>'
+  ).join('');
+}
+
+function resizeImageFile(file, maxW){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=reject;
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=reject;
+      img.onload=()=>{
+        const scale=Math.min(1,maxW/img.width);
+        const c=document.createElement('canvas');
+        c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        resolve(c.toDataURL('image/jpeg',0.8));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function addPromo(){
+  const title=document.getElementById('promo_title').value.trim();
+  const text=document.getElementById('promo_text').value.trim();
+  const btn=document.getElementById('promo_btn').value.trim();
+  const link=document.getElementById('promo_link').value.trim();
+  const file=document.getElementById('promo_img').files[0];
+  if(!title&&!file){ alert('Add a title or a photo first.'); return; }
+  if(link&&!safeUrl(link)){ alert('The link must start with http:// or https://'); return; }
+  let image='';
+  if(file){
+    try{ image=await resizeImageFile(file,900); }
+    catch(e){ alert('Could not read that image.'); return; }
+  }
+  const items=promos.concat([{id:Date.now().toString(36),title,text,btn,link,image}]);
+  if(JSON.stringify(items).length>900000){ alert('The gallery is full. Remove a promotion before adding another.'); return; }
+  promosDoc.set({items}).then(()=>{
+    ['promo_title','promo_text','promo_btn','promo_link','promo_img'].forEach(id=>document.getElementById(id).value='');
+  }).catch(err=>alert('Could not save: '+err.message));
+}
+
+function removePromo(id){
+  if(!confirm('Remove this promotion?')) return;
+  promosDoc.set({items:promos.filter(p=>p.id!==id)}).catch(err=>alert('Could not remove: '+err.message));
+}
+
 function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
 function downloadFile(filename,content,mime){
   const blob=new Blob([content],{type:mime});
@@ -1671,6 +1789,7 @@ function renderCalendar(){
 // init
 startSync();
 startAvailSync();
+startPromoSync();
 updateWaiverStatus();
 </script>
 
