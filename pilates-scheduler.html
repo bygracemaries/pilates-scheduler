@@ -121,6 +121,62 @@
   /* time slot chips in avail editor */
   .time-chip{display:inline-flex;align-items:center;gap:4px;background:#eef4f9;border:1px solid var(--sage);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--sage-dark);margin:3px;}
   .time-chip button{background:none;border:none;color:var(--sage-dark);cursor:pointer;font-size:14px;line-height:1;padding:0 2px;}
+
+  /* challenges */
+  nav{overflow-x:auto;scrollbar-width:none;}
+  nav::-webkit-scrollbar{display:none;}
+  nav button{white-space:nowrap;flex-shrink:0;}
+  input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;background:#fdfcfa;}
+  .ch-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .ch-head h2{margin:0;font-size:20px;color:var(--sage-dark);}
+  .ch-tabs{display:flex;gap:24px;margin-bottom:18px;}
+  .ch-tabs button{background:none;border:none;border-bottom:2px solid transparent;padding:6px 2px;font-size:15px;font-family:inherit;color:#6b6b64;cursor:pointer;}
+  .ch-tabs button.active{color:var(--sage-dark);font-weight:700;border-bottom-color:var(--sage);}
+  .ch-track{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 18px;scrollbar-width:none;}
+  .ch-track::-webkit-scrollbar{display:none;}
+  .ch-card{flex:0 0 min(88%,360px);scroll-snap-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(58,58,53,.10);}
+  .ch-card:only-child{margin:0 auto;}
+  .ch-banner{height:170px;display:flex;align-items:center;justify-content:center;color:var(--ch-ink,#3F6483);background-size:cover;background-position:center;}
+  .ch-banner svg{width:56px;height:56px;}
+  .ch-body{padding:18px;}
+  .ch-name{font-size:18px;font-weight:700;margin:0 0 10px;overflow-wrap:anywhere;}
+  .ch-line{display:flex;gap:10px;font-size:14px;margin-bottom:10px;line-height:1.45;overflow-wrap:anywhere;}
+  .ch-line svg{width:18px;height:18px;flex-shrink:0;margin-top:1px;color:var(--sage-dark);}
+  .ch-body hr{border:none;border-top:1px solid var(--line);margin:4px 0 14px;}
+  .ch-btn{display:block;width:100%;border:none;border-radius:8px;padding:13px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;color:#fff;background:var(--sage);margin-top:14px;}
+  .ch-btn:hover{background:var(--sage-dark);}
+  .ch-btn.alt{background:#fff;color:var(--sage-dark);border:1px solid var(--sage);}
+  .ch-dots{display:flex;justify-content:center;gap:10px;}
+  .ch-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);}
+  .ch-dots i.on{background:var(--sage-dark);}
+  .ch-prog-title{font-size:14px;font-weight:700;margin-bottom:10px;}
+  .ch-steps{display:flex;align-items:center;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;}
+  .ch-step{flex:0 0 44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;font-style:italic;background:var(--cream);border:1px solid var(--line);color:#77736a;}
+  .ch-step.on{color:var(--ch-ink,#3F6483);background:var(--ch,#B9D3E9);border-color:var(--ch,#B9D3E9);}
+  .ch-step svg{width:22px;height:22px;}
+  .ch-link{flex:0 0 8px;height:4px;background:var(--line);}
+  .ch-detail{max-width:560px;margin:0 auto;}
+  .ch-hero{border-radius:14px 14px 0 0;height:190px;position:relative;}
+  .ch-back{position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:50%;border:none;background:#fff;color:var(--sage-dark);font-size:20px;cursor:pointer;}
+  .ch-medal{position:absolute;left:50%;bottom:-40px;margin-left:-40px;width:80px;height:80px;border-radius:50%;border:4px solid #fff;color:var(--ch-ink,#3F6483);display:flex;align-items:center;justify-content:center;background:var(--ch,#B9D3E9);}
+  .ch-medal svg{width:40px;height:40px;}
+  .ch-sheet{background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 14px 14px;padding:58px 18px 22px;}
+  .ch-sheet h2{text-align:center;font-size:23px;line-height:1.25;margin:0 0 18px;overflow-wrap:anywhere;}
+  .ch-sheet h3{font-size:16px;margin:26px 0 10px;}
+  .ch-box{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;}
+  .ch-place{display:flex;align-items:center;gap:14px;font-size:14px;}
+  .ch-place b.pl{background:#eef4f9;color:var(--sage-dark);border-radius:10px;padding:9px 14px;font-size:16px;white-space:nowrap;}
+  .ch-row{display:flex;align-items:center;gap:12px;padding:11px 10px;border-bottom:1px solid var(--line);font-size:14px;}
+  .ch-row.me{background:#eef4f9;border-radius:8px;}
+  .ch-row .rk{width:28px;text-align:center;font-weight:700;color:var(--sage-dark);flex-shrink:0;}
+  .ch-row .who{flex:1;min-width:0;overflow-wrap:anywhere;}
+  .ch-bar{height:6px;border-radius:3px;background:#f0ece5;margin-top:6px;overflow:hidden;}
+  .ch-bar span{display:block;height:100%;background:var(--ch,#B9D3E9);}
+  .ch-row .ct{font-weight:700;white-space:nowrap;}
+  .ch-log{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .ch-log span{overflow-wrap:anywhere;}
+  .ch-x{background:none;border:none;color:var(--declined);font-size:13px;cursor:pointer;padding:6px;white-space:nowrap;}
+  #view-challenges button:focus-visible{outline:2px solid var(--sage-dark);outline-offset:2px;}
 </style>
 </head>
 <body>
@@ -134,7 +190,8 @@
     <button id="instructorLoginBtn" onclick="instructorLogin()">Instructor Login</button>
   </div>
   <nav>
-    <button id="tab-request" class="active" onclick="showView('request')">Request a Session</button>
+    <button id="tab-request" class="active" onclick="showView('request')">Book a Class</button>
+    <button id="tab-challenges" onclick="showView('challenges')">Challenges</button>
     <button id="tab-dashboard" onclick="showView('dashboard')" style="display:none;">Dashboard</button>
     <button id="tab-calendar" onclick="showView('calendar')" style="display:none;">Calendar</button>
     <button id="tab-clients" onclick="showView('clients')" style="display:none;">Clients</button>
@@ -150,7 +207,7 @@
     </div>
     <div class="confirm-msg" id="confirmMsg">Thanks! Your request has been submitted. You'll hear back once it's confirmed.</div>
     <div class="card">
-      <h2>Request a Pilates Session</h2>
+      <h2>Book a Pilates Class</h2>
       <form id="requestForm">
         <div class="row">
           <div class="field">
@@ -244,6 +301,11 @@
       </form>
     </div>
 
+  </section>
+
+  <!-- CHALLENGES -->
+  <section id="view-challenges" class="view">
+    <div id="challengesRoot"></div>
   </section>
 
   <!-- CLIENTS -->
@@ -391,6 +453,94 @@
       <button type="button" class="secondary" onclick="closeWaiverModal()">Cancel</button>
       <button type="button" class="primary" onclick="confirmWaiver()">Agree &amp; Sign</button>
     </div>
+  </div>
+</div>
+
+<!-- CHALLENGE: JOIN -->
+<div class="modal-backdrop" id="chJoinModal">
+  <div class="modal" role="dialog" aria-labelledby="chJoinTitle">
+    <h2 id="chJoinTitle">Join the challenge</h2>
+    <form id="chJoinForm">
+      <div class="field"><label for="chj_name">Your Name</label><input type="text" id="chj_name" maxlength="60" required></div>
+      <div class="field"><label for="chj_contact">Email or Phone</label><input type="text" id="chj_contact" maxlength="100" required></div>
+      <p class="hint">Use the same email or phone you book with, so your classes with Grace count automatically. Already joined on another device? Enter the same contact info to pick up where you left off. The leaderboard shows your first name and last initial.</p>
+      <div class="footer-actions">
+        <button type="button" class="secondary" onclick="chCloseModals()">Cancel</button>
+        <button type="submit" class="primary">Continue</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CHALLENGE: LOG A CLASS -->
+<div class="modal-backdrop" id="chLogModal">
+  <div class="modal" role="dialog" aria-labelledby="chLogTitle">
+    <h2 id="chLogTitle">Log a class</h2>
+    <p class="hint" id="chLogHint"></p>
+    <form id="chLogForm">
+      <div class="field"><label for="chl_date">Class Date</label><input type="date" id="chl_date" required></div>
+      <div class="field"><label for="chl_studio">Studio</label><input type="text" id="chl_studio" maxlength="60" placeholder="Studio name" required></div>
+      <div class="field"><label for="chl_type">Class (optional)</label><input type="text" id="chl_type" maxlength="60" placeholder="Reformer, mat, tower…"></div>
+      <div class="field">
+        <label for="chl_proof" id="chl_proof_label">Screenshot</label>
+        <input type="file" id="chl_proof" accept="image/*" style="max-width:100%;">
+        <img id="chl_proof_preview" alt="Screenshot preview" style="display:none;max-width:100%;max-height:220px;border:1px solid var(--line);border-radius:8px;margin-top:10px;">
+        <div class="hint" style="margin:8px 0 0;">Your booking confirmation or class history works well, showing the studio and date. Please crop out payment or other private details.</div>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="secondary" onclick="chCloseModals()">Cancel</button>
+        <button type="submit" class="primary" id="chl_save">Log Class</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CHALLENGE: VIEW SCREENSHOT -->
+<div class="modal-backdrop" id="chProofModal" onclick="if(event.target===this)chCloseModals();">
+  <div class="modal" role="dialog" aria-labelledby="chProofTitle">
+    <h2 id="chProofTitle" style="font-size:17px;overflow-wrap:anywhere;"></h2>
+    <div id="chProofBody"></div>
+    <div class="footer-actions" style="margin-top:16px;"><button type="button" class="secondary" onclick="chCloseModals()">Close</button></div>
+  </div>
+</div>
+
+<!-- CHALLENGE: CREATE / EDIT -->
+<div class="modal-backdrop" id="chEditModal">
+  <div class="modal" role="dialog" aria-labelledby="chEditTitle">
+    <h2 id="chEditTitle">New Challenge</h2>
+    <form id="chEditForm">
+      <div class="field"><label for="che_name">Challenge Name</label><input type="text" id="che_name" maxlength="80" placeholder="February Challenge" required></div>
+      <div class="field"><label for="che_desc">Description (optional)</label><textarea id="che_desc" maxlength="600"></textarea></div>
+      <div class="row">
+        <div class="field"><label for="che_start">Start Date</label><input type="date" id="che_start" required></div>
+        <div class="field"><label for="che_end">End Date</label><input type="date" id="che_end" required></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="che_goal">Classes to Complete</label><input type="number" id="che_goal" min="1" max="100" step="1" required></div>
+        <div class="field"><label for="che_counts">Which Classes Count</label>
+          <select id="che_counts">
+            <option value="any">With Grace or at another studio</option>
+            <option value="grace">Only classes with Grace</option>
+            <option value="outside">Only other studios</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="che_reward">Reward for Finishing (optional)</label><input type="text" id="che_reward" maxlength="120" placeholder="One free class"></div>
+      <div class="row">
+        <div class="field"><label for="che_color">Color</label><input type="color" id="che_color" style="width:100%;height:41px;border:1px solid var(--line);border-radius:8px;background:#fdfcfa;padding:4px;"></div>
+      </div>
+      <div class="field">
+        <label for="che_img">Cover Image (optional)</label>
+        <div id="che_preview" class="ch-banner" style="border-radius:10px;margin-bottom:10px;"></div>
+        <input type="file" id="che_img" accept="image/*" style="max-width:100%;">
+        <button type="button" class="ch-x" id="che_rmimg" style="padding:6px 0;">Remove image</button>
+        <div class="hint" style="margin:6px 0 0;">A wide photo works best (about 1200 &times; 600), with the main subject in the center. With no image, the cover uses the color above.</div>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="secondary" onclick="chCloseModals()">Cancel</button>
+        <button type="submit" class="primary" id="che_save">Save Challenge</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -567,6 +717,7 @@ function startSync(){
     if(document.getElementById('view-dashboard').classList.contains('active')) renderDashboard();
     if(document.getElementById('view-calendar').classList.contains('active')) renderCalendar();
     if(document.getElementById('view-clients').classList.contains('active')) renderClients();
+    chRefresh();
     renderSlotPicker();
   }, function(err){
     console.error(err);
@@ -643,6 +794,7 @@ function showView(name){
   if(name==='dashboard') renderDashboard();
   if(name==='calendar') renderCalendar();
   if(name==='clients') renderClients();
+  if(name==='challenges') renderChallenges();
 }
 
 // ---------- availability editor ----------
@@ -1782,10 +1934,438 @@ function renderCalendar(){
   document.getElementById('calGrid').innerHTML=html;
 }
 
+// ---------- challenges ----------
+// settings/challenges holds every challenge; settings/challengeEntries_<id> holds who joined and
+// the outside classes they logged. Classes with Grace are counted live from confirmed requests.
+const challengesDoc = db.collection('settings').doc('challenges');
+const chEntriesDoc = id => db.collection('settings').doc('challengeEntries_'+id);
+// Each screenshot gets its own document, loaded only when someone taps to view it.
+const chProofDoc = logId => db.collection('settings').doc('challengeProof_'+logId);
+const DEFAULT_CHALLENGES = {
+  'january-2027':{
+    name:'January Challenge', desc:'Start the year strong: complete 20 Pilates classes before the month ends.',
+    start:'2027-01-01', end:'2027-01-31', goal:20, counts:'any', reward:'', color:'#B9D3E9', image:''
+  }
+};
+const CH_COUNTS = {any:'Classes with Grace or at any other studio',grace:'Classes with Grace only',outside:'Classes at other studios only'};
+const CH_ICON = {
+  trophy:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5.5 5.5 0 0 1 13 15.4V18h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-2.6A5.5 5.5 0 0 1 7.6 13 5 5 0 0 1 3 8V5h4V3Zm0 4H5v1a3 3 0 0 0 2 2.8V7Zm10 0v3.8A3 3 0 0 0 19 8V7h-2Z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9S7 9 7 6s5-2 5 3c0-5 5-6 5-3s-5 3-5 3"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 5a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2.300.7 3.500 2.600 3.500 5.500"/></svg>'
+};
+let challenges = [];
+let chEntries = {};      // challenge id -> {participant key: {name, contact, joinedAt, logs}}
+let chListeners = {};    // challenge id -> unsubscribe
+let chTab = null, chOpenId = null, chReady = false, chError = '';
+let chJoinId = null, chLogTarget = null, chEditId = null, chEditImage = '', chLogImage = '', chProofId = null;
+
+function chEsc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function chContactKey(c){
+  c=String(c||'').trim().toLowerCase();
+  if(!c||c.includes('@')) return c;
+  let digits=c.replace(/\D/g,'');
+  if(digits.length===11&&digits[0]==='1') digits=digits.slice(1);
+  return digits.length>=7?digits:'';
+}
+function chValidContact(c){
+  c=c.trim();
+  return c.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) : chContactKey(c)!=='';
+}
+function chMe(){ try{ return JSON.parse(localStorage.getItem('challengeMe'))||null; }catch(e){ return null; } }
+function chMyKey(){ const me=chMe(); return me?chContactKey(me.contact):''; }
+function chPublicName(n){
+  const parts=String(n||'').trim().split(/\s+/).filter(Boolean);
+  if(!parts.length) return 'Guest';
+  return parts.length===1?parts[0]:parts[0]+' '+parts[parts.length-1][0].toUpperCase()+'.';
+}
+function chOrdinal(n){ const v=n%100; return n+(v>10&&v<14?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th')); }
+function chStatus(c){ const t=toYMD(new Date()); return t<c.start?'upcoming':t>c.end?'past':'active'; }
+function chDays(a,b){ const p=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d);}; return Math.round((p(b)-p(a))/86400000)+1; }
+function chRange(c){
+  const f=(s,yr)=>{ const [y,m,d]=s.split('-').map(Number); return MONTH_NAMES[m-1]+' '+d+(yr?', '+y:''); };
+  return f(c.start,c.start.slice(0,4)!==c.end.slice(0,4))+' to '+f(c.end,true);
+}
+function chColor(c){ return /^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#B9D3E9'; }
+function chVars(c){ // readable text on whatever color was picked: dark blue on light colors, white on dark ones
+  const n=parseInt(chColor(c).slice(1),16), light=((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150;
+  return '--ch:'+chColor(c)+';--ch-ink:'+(light?'#3F6483':'#fff')+';';
+}
+function chIsImage(s){ return /^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(s||''); }
+function chBannerStyle(c){
+  return chIsImage(c.image)
+    ? 'background-image:url('+c.image+');' : 'background:'+chColor(c)+';';
+}
+function chPlural(n){ return n===1?'class':'classes'; }
+
+function startChallengeSync(){
+  challengesDoc.onSnapshot(function(doc){
+    const merged=Object.assign({},DEFAULT_CHALLENGES,(doc.exists&&doc.data().items)||{});
+    challenges=Object.entries(merged).filter(([,c])=>c&&!c.deleted&&c.start&&c.end)
+      .map(([id,c])=>Object.assign({},c,{id,goal:Math.min(100,Math.max(1,Math.round(Number(c.goal))||1))}));
+    chReady=true; chError='';
+    Object.keys(chListeners).forEach(id=>{ if(!challenges.some(c=>c.id===id)){ chListeners[id](); delete chListeners[id]; delete chEntries[id]; } });
+    challenges.forEach(c=>{
+      if(chListeners[c.id]) return;
+      chListeners[c.id]=chEntriesDoc(c.id).onSnapshot(function(d){
+        chEntries[c.id]=(d.exists&&d.data().people)||{};
+        chRefresh();
+      },chSyncError);
+    });
+    chRefresh();
+  },chSyncError);
+}
+function chSyncError(err){ console.error(err); chReady=true; chError='Challenges could not load. Check your connection and refresh.'; chRefresh(); }
+function chRefresh(){ if(document.getElementById('view-challenges').classList.contains('active')) renderChallenges(); }
+
+// Every class that counts for one participant, oldest first.
+function chClassesFor(c,key,p){
+  const out=[], now=new Date();
+  if(c.counts!=='outside'){
+    allRequests.forEach(r=>{
+      if(r.status!=='confirmed'||!r.date||!r.time||r.date<c.start||r.date>c.end) return;
+      const [y,m,d]=r.date.split('-').map(Number), [h,mn]=r.time.split(':').map(Number);
+      if(new Date(y,m-1,d,h,mn+SESSION_DURATION)>now) return; // not taken yet
+      const keys=[r.clientContact,r.clientEmail,r.clientPhone].filter(Boolean)
+        .flatMap(v=>[v].concat(String(v).split(' / '))).map(chContactKey).filter(Boolean);
+      const same=keys.length?keys.includes(key)
+        :(r.clientName||'').trim().toLowerCase()===(p.name||'').trim().toLowerCase();
+      if(same) out.push({date:r.date,label:'With Grace'+(CLASS_TYPE_LABELS[r.classType]?' · '+CLASS_TYPE_LABELS[r.classType]:'')});
+    });
+  }
+  if(c.counts!=='grace'){
+    (Array.isArray(p.logs)?p.logs:[]).forEach(l=>{
+      if(l&&l.date>=c.start&&l.date<=c.end) out.push({date:l.date,label:l.studio+(l.type?' · '+l.type:''),log:l});
+    });
+  }
+  return out.sort((a,b)=>a.date.localeCompare(b.date));
+}
+// Most classes first; ties go to whoever got there first, and share a place if that was the same day.
+function chBoard(c){
+  const rows=Object.entries(chEntries[c.id]||{}).map(([key,p])=>{
+    const classes=chClassesFor(c,key,p);
+    return {key,p,classes,n:classes.length,last:classes.length?classes[classes.length-1].date:'',
+      doneOn:classes.length>=c.goal?classes[c.goal-1].date:''};
+  });
+  rows.sort((a,b)=>b.n-a.n||a.last.localeCompare(b.last)||String(a.p.name).localeCompare(String(b.p.name)));
+  rows.forEach((r,i)=>{ const q=rows[i-1]; r.rank=q&&q.n===r.n&&q.last===r.last?q.rank:i+1; });
+  return rows;
+}
+
+function chSteps(c,n){
+  let h='';
+  for(let i=1;i<=c.goal;i++) h+='<div class="ch-step'+(i<=n?' on':'')+'">'+i+'</div><div class="ch-link"></div>';
+  return '<div class="ch-steps" data-n="'+Math.min(n,c.goal)+'">'+h+'<div class="ch-step'+(n>=c.goal?' on':'')+'">'+CH_ICON.trophy+'</div></div>';
+}
+function chProgressTitle(c,n){
+  if(n>=c.goal) return 'You completed '+n+'/'+c.goal+' classes!';
+  if(chStatus(c)==='past') return 'You completed '+n+' of '+c.goal+' classes';
+  return n+'/'+c.goal+' done. Take '+(c.goal-n)+' more '+chPlural(c.goal-n)+'!';
+}
+function chPlace(c,r){
+  if(!r||!r.n) return '';
+  const past=chStatus(c)==='past';
+  return '<div class="ch-box ch-place"><b class="pl">'+chOrdinal(r.rank)+'</b><span>'+
+    (past?'You finished in <strong>'+chOrdinal(r.rank)+' place</strong>.':'You\'re in <strong>'+chOrdinal(r.rank)+' place</strong> right now.')+'</span></div>';
+}
+function chLine(icon,text){ return '<div class="ch-line">'+CH_ICON[icon]+'<span>'+text+'</span></div>'; }
+
+function renderChallenges(){
+  const root=document.getElementById('challengesRoot');
+  const open=challenges.find(c=>c.id===chOpenId);
+  const oldTrack=root.querySelector('.ch-track'), scroll=oldTrack?oldTrack.scrollLeft:0;
+  const openRows=Array.from(root.querySelectorAll('details[open]')).map(d=>d.dataset.key);
+  if(!chReady) root.innerHTML='<div class="empty">Loading challenges…</div>';
+  else if(open) root.innerHTML=chDetailHTML(open);
+  else root.innerHTML=chListHTML();
+  root.querySelectorAll('details').forEach(d=>{ if(openRows.includes(d.dataset.key)) d.open=true; });
+  root.querySelectorAll('.ch-steps').forEach(s=>{ s.scrollLeft=Math.max(0,(Number(s.dataset.n)-4)*52); });
+  const track=root.querySelector('.ch-track');
+  if(track){
+    track.scrollLeft=scroll;
+    const dots=root.querySelectorAll('.ch-dots i');
+    const mark=()=>{
+      const max=track.scrollWidth-track.clientWidth;
+      const at=max>0?Math.round(track.scrollLeft/max*(dots.length-1)):0;
+      dots.forEach((d,i)=>d.classList.toggle('on',i===at));
+    };
+    track.addEventListener('scroll',mark,{passive:true}); mark();
+  }
+}
+
+function chListHTML(){
+  if(!chTab) chTab=['active','upcoming','past'].find(t=>challenges.some(c=>chStatus(c)===t))||'active';
+  const list=challenges.filter(c=>chStatus(c)===chTab)
+    .sort((a,b)=>chTab==='past'?b.end.localeCompare(a.end):a.start.localeCompare(b.start));
+  return '<div class="ch-head"><h2>Challenges</h2>'+
+      (isDashboardUnlocked()?'<button type="button" class="secondary" data-ch="new">+ New Challenge</button>':'')+'</div>'+
+    (chError?'<div class="warning" style="margin-bottom:14px;">'+chError+'</div>':'')+
+    '<div class="ch-tabs">'+['active','upcoming','past'].map(t=>
+      '<button type="button" class="'+(t===chTab?'active':'')+'" data-ch="tab" data-id="'+t+'">'+t[0].toUpperCase()+t.slice(1)+'</button>').join('')+'</div>'+
+    (list.length
+      ? '<div class="ch-track">'+list.map(chCardHTML).join('')+'</div>'+(list.length>1?'<div class="ch-dots">'+list.map(()=>'<i></i>').join('')+'</div>':'')
+      : '<div class="empty">No '+chTab+' challenges.</div>');
+}
+
+function chCardHTML(c){
+  const board=chBoard(c), me=board.find(r=>r.key===chMyKey()), st=chStatus(c), id=chEsc(c.id);
+  let mid=chLine('flag','Take '+c.goal+' '+chPlural(c.goal)+' in '+chDays(c.start,c.end)+' days');
+  if(me&&st!=='upcoming') mid='<div class="ch-prog-title">'+chProgressTitle(c,me.n)+'</div>'+chSteps(c,me.n)+'<div style="height:12px;"></div>'+chPlace(c,me);
+  else if(me) mid+=chLine('check','You\'re in! It starts '+formatDate(c.start)+'.');
+  return '<article class="ch-card" style="'+chVars(c)+'">'+
+    '<div class="ch-banner" style="'+chBannerStyle(c)+'">'+(c.image?'':CH_ICON.trophy)+'</div>'+
+    '<div class="ch-body"><h3 class="ch-name">'+chEsc(c.name)+'</h3>'+chLine('cal',chRange(c))+'<hr>'+mid+
+      chLine('people','<strong>'+board.length+'</strong> '+(board.length===1?'person':'people')+(st==='past'?' took part':' enrolled'))+
+      (!me&&st!=='past'?'<button type="button" class="ch-btn" data-ch="join" data-id="'+id+'">Join Challenge</button>':'')+
+      '<button type="button" class="ch-btn'+(!me&&st!=='past'?' alt':'')+'" data-ch="open" data-id="'+id+'">View Details</button>'+
+    '</div></article>';
+}
+
+function chDetailHTML(c){
+  const board=chBoard(c), me=board.find(r=>r.key===chMyKey()), st=chStatus(c), id=chEsc(c.id), admin=isDashboardUnlocked();
+  let h='<div class="ch-detail" style="'+chVars(c)+'">'+
+    '<div class="ch-banner ch-hero" style="'+chBannerStyle(c)+'">'+
+      '<button type="button" class="ch-back" data-ch="back" aria-label="Back to challenges">&#8249;</button>'+
+      '<div class="ch-medal">'+CH_ICON.trophy+'</div></div>'+
+    '<div class="ch-sheet"><h2>'+chEsc(c.name)+(me&&me.doneOn?' Finisher!':'')+'</h2>'+
+    (chError?'<div class="warning" style="margin-bottom:14px;">'+chError+'</div>':'');
+  if(admin) h+='<div class="footer-actions" style="justify-content:center;margin-bottom:18px;">'+
+      '<button type="button" class="secondary small" data-ch="edit" data-id="'+id+'">Edit Challenge</button>'+
+      '<button type="button" class="danger small" data-ch="delete" data-id="'+id+'">Delete</button></div>';
+  if(me&&st!=='upcoming'){
+    h+='<div class="ch-box"><div class="ch-prog-title">'+chProgressTitle(c,me.n)+'</div>'+chSteps(c,me.n)+
+      (me.doneOn?'<div style="font-size:13px;margin-top:8px;">Goal reached in <strong>'+chDays(c.start,me.doneOn)+' '+(chDays(c.start,me.doneOn)===1?'day':'days')+'</strong>.</div>':'')+'</div>'+chPlace(c,me);
+  } else if(me) h+='<div class="ch-box ch-place">You\'re in! Your classes start counting '+formatDate(c.start)+'.</div>';
+  if(c.desc) h+='<p style="font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;">'+chEsc(c.desc)+'</p>';
+  h+=chLine('cal',chRange(c))+chLine('flag','Take '+c.goal+' '+chPlural(c.goal)+' in '+chDays(c.start,c.end)+' days')+
+    chLine('check',CH_COUNTS[c.counts]||CH_COUNTS.any)+(c.reward?chLine('gift','Reward: '+chEsc(c.reward)):'')+
+    chLine('people','<strong>'+board.length+'</strong> '+(board.length===1?'person':'people')+(st==='past'?' took part':' enrolled'));
+  if(!me&&st!=='past') h+='<button type="button" class="ch-btn" data-ch="join" data-id="'+id+'">Join Challenge</button>';
+  if(me&&st==='active'&&c.counts!=='grace') h+='<button type="button" class="ch-btn" data-ch="log" data-id="'+id+'" data-key="'+chEsc(me.key)+'">+ Log a Class at Another Studio</button>';
+  if(me&&st==='active'&&c.counts!=='outside') h+='<p class="hint" style="margin:10px 0 0;">Classes with Grace are added automatically once they\'re confirmed and finished.</p>';
+
+  if(st!=='upcoming'){
+    h+='<h3>'+(st==='past'?'Final Leaderboard':'Leaderboard')+'</h3>'+
+      (board.length?board.map(r=>'<div class="ch-row'+(me===r?' me':'')+'"><span class="rk">'+(r.n?r.rank:'–')+'</span>'+
+        '<div class="who">'+chEsc(chPublicName(r.p.name))+(me===r?' (you)':'')+(r.doneOn?' &#127942;':'')+
+        '<div class="ch-bar"><span style="width:'+Math.min(100,r.n/c.goal*100)+'%"></span></div></div>'+
+        '<span class="ct">'+r.n+'/'+c.goal+'</span></div>').join('')
+      :'<div class="empty" style="padding:14px;">No one has joined yet.</div>');
+  }
+  if(me&&me.classes.length) h+='<h3>My Classes</h3>'+chClassRows(c,me,st==='active'||admin);
+  if(me) h+='<p class="hint" style="margin:16px 0 0;">Tracking as '+chEsc(me.p.name)+'. <button type="button" class="ch-x" style="color:var(--sage-dark);text-decoration:underline;padding:0;" data-ch="switch">Not you?</button></p>';
+
+  if(admin){
+    h+='<h3>Manage Participants</h3><p class="hint" style="margin-top:0;">Only visible while your dashboard is unlocked.</p>'+
+      (board.length?board.map(r=>'<details class="ch-box" data-key="'+chEsc(r.key)+'" style="padding:12px 14px;margin-bottom:8px;">'+
+        '<summary style="cursor:pointer;font-size:14px;overflow-wrap:anywhere;"><strong>'+chEsc(r.p.name)+'</strong> · '+r.n+'/'+c.goal+'</summary>'+
+        '<div class="request-sub" style="margin:6px 0;">'+chEsc(r.p.contact)+'</div>'+chClassRows(c,r,true)+
+        '<div class="request-actions">'+(c.counts!=='grace'&&st!=='upcoming'?'<button type="button" class="secondary small" data-ch="log" data-id="'+id+'" data-key="'+chEsc(r.key)+'">+ Log Outside Class</button>':'')+
+        '<button type="button" class="danger small" data-ch="kick" data-id="'+id+'" data-key="'+chEsc(r.key)+'">Remove Participant</button></div></details>').join('')
+      :'<div class="empty" style="padding:14px;">No participants yet.</div>');
+  }
+  return h+'</div></div>';
+}
+
+function chClassRows(c,r,canRemove){
+  return r.classes.slice().reverse().map(k=>'<div class="ch-log"><span>'+formatDate(k.date)+' · '+chEsc(k.label)+'</span>'+
+    (k.log?'<div style="flex-shrink:0;">'+(k.log.proof?'<button type="button" class="ch-x" style="color:var(--sage-dark);" data-ch="proof" data-id="'+chEsc(c.id)+'" data-key="'+chEsc(r.key)+'" data-log="'+chEsc(k.log.id)+'">Screenshot</button>':'<span style="color:var(--muted);font-size:12px;">No screenshot</span> '):'')+
+    (k.log&&canRemove?'<button type="button" class="ch-x" data-ch="unlog" data-id="'+chEsc(c.id)+'" data-key="'+chEsc(r.key)+'" data-log="'+chEsc(k.log.id)+'">Remove</button>':'')+(k.log?'</div>':'')+'</div>').join('');
+}
+
+document.getElementById('challengesRoot').addEventListener('click',function(e){
+  const b=e.target.closest('[data-ch]'); if(!b) return;
+  const id=b.dataset.id, key=b.dataset.key, act=b.dataset.ch;
+  if(act==='tab'){ chTab=id; renderChallenges(); }
+  else if(act==='open'){ chOpenId=id; renderChallenges(); window.scrollTo(0,0); }
+  else if(act==='back'){ chOpenId=null; renderChallenges(); }
+  else if(act==='join') chOpenJoin(id);
+  else if(act==='log') chOpenLog(id,key);
+  else if(act==='unlog') chRemoveLog(id,key,b.dataset.log);
+  else if(act==='proof') chViewProof(id,key,b.dataset.log);
+  else if(act==='switch'){ localStorage.removeItem('challengeMe'); renderChallenges(); }
+  else if(!isDashboardUnlocked()) return;
+  else if(act==='new') chOpenEdit(null);
+  else if(act==='edit') chOpenEdit(id);
+  else if(act==='delete') chDelete(id);
+  else if(act==='kick') chRemovePerson(id,key);
+});
+
+function chShowModal(id){ document.getElementById(id).classList.add('active'); }
+function chCloseModals(){ ['chJoinModal','chLogModal','chEditModal','chProofModal'].forEach(m=>document.getElementById(m).classList.remove('active')); }
+
+function chOpenJoin(id){
+  const me=chMe()||{};
+  chJoinId=id;
+  document.getElementById('chj_name').value=me.name||'';
+  document.getElementById('chj_contact').value=me.contact||'';
+  chShowModal('chJoinModal');
+}
+document.getElementById('chJoinForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const id=chJoinId, name=document.getElementById('chj_name').value.trim(), contact=document.getElementById('chj_contact').value.trim();
+  if(!name){ alert('Please enter your name.'); return; }
+  if(!chValidContact(contact)){ alert('Please enter a full email address or phone number.'); return; }
+  if(!chEntries[id]){ alert('Still loading. Please try again in a moment.'); return; }
+  const key=chContactKey(contact), existing=chEntries[id][key];
+  const done=()=>{
+    localStorage.setItem('challengeMe',JSON.stringify({name:existing?existing.name:name,contact}));
+    chOpenId=id; chCloseModals(); renderChallenges(); window.scrollTo(0,0);
+  };
+  if(existing){ done(); return; }
+  chEntriesDoc(id).set({people:{[key]:{name,contact,joinedAt:new Date().toISOString()}}},{merge:true})
+    .then(done).catch(err=>alert('Could not join: '+err.message));
+});
+
+function chOpenLog(id,key){
+  const c=challenges.find(x=>x.id===id); if(!c) return;
+  const today=toYMD(new Date()), date=document.getElementById('chl_date');
+  chLogTarget={id,key};
+  document.getElementById('chLogForm').reset();
+  chLogImage=''; chPreviewProof();
+  document.getElementById('chl_proof_label').textContent=isDashboardUnlocked()?'Screenshot (optional for you)':'Screenshot (required)';
+  date.min=c.start; date.max=today<c.end?today:c.end; date.value=date.max;
+  const mine=key===chMyKey(), person=(chEntries[id]||{})[key]||{};
+  document.getElementById('chLogTitle').textContent=mine?'Log a class':'Log a class for '+(person.name||'participant');
+  document.getElementById('chLogHint').textContent=c.counts==='any'
+    ?'For classes at other studios. Classes with Grace are added automatically, so there\'s no need to log them.':'For classes at other studios.';
+  chShowModal('chLogModal');
+}
+function chPreviewProof(){
+  const img=document.getElementById('chl_proof_preview');
+  if(chLogImage) img.src=chLogImage; else img.removeAttribute('src');
+  img.style.display=chLogImage?'block':'none';
+}
+document.getElementById('chl_proof').addEventListener('change',async function(){
+  const file=this.files[0], target=chLogTarget, save=document.getElementById('chl_save');
+  chLogImage=''; chPreviewProof();
+  if(!file) return;
+  save.disabled=true;
+  try{
+    const img=await resizeImageFile(file,800);
+    if(chLogTarget!==target||this.files[0]!==file) return;
+    if(img.length>900000){ this.value=''; alert('That image is too large. Try cropping it first.'); return; }
+    chLogImage=img; chPreviewProof();
+  }catch(err){ this.value=''; alert('Could not read that image. Try a screenshot, JPG or PNG.'); }
+  finally{ save.disabled=false; }
+});
+function chViewProof(id,key,logId){
+  const p=(chEntries[id]||{})[key], log=((p||{}).logs||[]).find(l=>l.id===logId);
+  if(!log||(key!==chMyKey()&&!isDashboardUnlocked())) return;
+  const body=document.getElementById('chProofBody');
+  chProofId=logId;
+  document.getElementById('chProofTitle').textContent=p.name+' · '+log.studio+' · '+formatDate(log.date);
+  body.textContent='Loading…';
+  chShowModal('chProofModal');
+  chProofDoc(logId).get().then(d=>{
+    if(chProofId!==logId) return;
+    const src=d.exists?d.data().image:'';
+    if(!chIsImage(src)){ body.textContent='This screenshot is no longer available.'; return; }
+    const img=document.createElement('img');
+    img.src=src; img.alt='Screenshot of the logged class'; img.style.cssText='width:100%;border-radius:8px;display:block;';
+    body.replaceChildren(img);
+  }).catch(err=>{ if(chProofId===logId) body.textContent='Could not load the screenshot: '+err.message; });
+}
+function chDeleteProofs(logs){
+  return Promise.all((logs||[]).filter(l=>l.proof).map(l=>chProofDoc(l.id).delete()));
+}
+document.getElementById('chLogForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const {id,key}=chLogTarget, c=challenges.find(x=>x.id===id); if(!c) return;
+  const date=document.getElementById('chl_date').value, studio=document.getElementById('chl_studio').value.trim(), type=document.getElementById('chl_type').value.trim();
+  if(!studio){ alert('Please enter the studio name.'); return; }
+  if(date<c.start||date>c.end||date>toYMD(new Date())){ alert('Pick a date during the challenge that isn\'t in the future.'); return; }
+  const person=(chEntries[id]||{})[key];
+  if(!person){ alert('This person is no longer in the challenge.'); chCloseModals(); return; }
+  if(!chLogImage&&!isDashboardUnlocked()){ alert('Please add a screenshot of your class.'); return; }
+  if((person.logs||[]).some(l=>l.date===date)&&!confirm('A class is already logged for that day. Add another?')) return;
+  const log={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date,studio,type,proof:!!chLogImage};
+  const save=document.getElementById('chl_save');
+  save.disabled=true;
+  try{
+    if(log.proof) await chProofDoc(log.id).set({image:chLogImage,challengeId:id,addedAt:new Date().toISOString()});
+    try{ await chEntriesDoc(id).set({people:{[key]:{logs:firebase.firestore.FieldValue.arrayUnion(log)}}},{merge:true}); }
+    catch(err){ if(log.proof) chProofDoc(log.id).delete().catch(()=>{}); throw err; }
+    chCloseModals();
+  }catch(err){ alert('Could not log the class: '+err.message); }
+  finally{ save.disabled=false; }
+});
+function chRemoveLog(id,key,logId){
+  const log=(((chEntries[id]||{})[key]||{}).logs||[]).find(l=>l.id===logId);
+  if(!log||!confirm('Remove this class?')) return;
+  chEntriesDoc(id).set({people:{[key]:{logs:firebase.firestore.FieldValue.arrayRemove(log)}}},{merge:true})
+    .then(()=>chDeleteProofs([log])).catch(err=>alert('Could not remove: '+err.message));
+}
+function chRemovePerson(id,key){
+  const p=(chEntries[id]||{})[key];
+  if(!p||!confirm('Remove '+p.name+' and the classes they logged? This cannot be undone.')) return;
+  chEntriesDoc(id).set({people:{[key]:firebase.firestore.FieldValue.delete()}},{merge:true})
+    .then(()=>chDeleteProofs(p.logs)).catch(err=>alert('Could not remove: '+err.message));
+}
+
+function chOpenEdit(id){
+  const c=challenges.find(x=>x.id===id)||{name:'',desc:'',start:'',end:'',goal:10,counts:'any',reward:'',color:'#B9D3E9',image:''};
+  chEditId=id;
+  document.getElementById('chEditForm').reset();
+  document.getElementById('chEditTitle').textContent=id?'Edit Challenge':'New Challenge';
+  ['name','desc','start','end','goal','counts','reward'].forEach(f=>{ document.getElementById('che_'+f).value=c[f]??''; });
+  document.getElementById('che_color').value=chColor(c);
+  chEditImage=c.image||'';
+  chPreviewCover();
+  chShowModal('chEditModal');
+}
+function chPreviewCover(){
+  const c={color:document.getElementById('che_color').value,image:chEditImage}, box=document.getElementById('che_preview');
+  box.style.cssText='border-radius:10px;margin-bottom:10px;'+chVars(c)+chBannerStyle(c);
+  box.innerHTML=chEditImage?'':CH_ICON.trophy;
+  document.getElementById('che_rmimg').style.display=chEditImage?'':'none';
+}
+document.getElementById('che_color').addEventListener('input',chPreviewCover);
+document.getElementById('che_rmimg').addEventListener('click',function(){
+  chEditImage=''; document.getElementById('che_img').value=''; chPreviewCover();
+});
+document.getElementById('che_img').addEventListener('change',async function(){
+  const file=this.files[0], forId=chEditId; if(!file) return;
+  const save=document.getElementById('che_save'); save.disabled=true;
+  try{ const img=await resizeImageFile(file,1000); if(chEditId===forId&&this.files[0]===file) chEditImage=img; }
+  catch(err){ this.value=''; alert('Could not read that image. Try a JPG or PNG.'); }
+  finally{ save.disabled=false; }
+  chPreviewCover();
+});
+document.getElementById('chEditForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!isDashboardUnlocked()) return;
+  const v=f=>document.getElementById('che_'+f).value.trim();
+  if(!v('name')){ alert('Please enter a name.'); return; }
+  if(v('end')<v('start')){ alert('The end date must be on or after the start date.'); return; }
+  const save=document.getElementById('che_save');
+  save.disabled=true;
+  try{
+    const id=chEditId||'c'+Date.now().toString(36);
+    const c={name:v('name'),desc:v('desc'),start:v('start'),end:v('end'),goal:Number(v('goal')),counts:v('counts'),reward:v('reward'),color:v('color'),image:chEditImage};
+    if(JSON.stringify(challenges.filter(x=>x.id!==id).concat([c])).length>900000){ alert('There are too many cover images saved. Remove one from an older challenge first.'); return; }
+    await challengesDoc.set({items:{[id]:c}},{merge:true});
+    chTab=chStatus(c); chOpenId=id; chCloseModals(); chRefresh();
+  }catch(err){ alert('Could not save: '+err.message); }
+  finally{ save.disabled=false; }
+});
+function chDelete(id){
+  const c=challenges.find(x=>x.id===id);
+  if(!c||!confirm('Delete "'+c.name+'" along with its participants and logged classes? This cannot be undone.')) return;
+  // built-in challenges are marked deleted so they don't come back
+  const value=DEFAULT_CHALLENGES[id]?{deleted:true}:firebase.firestore.FieldValue.delete();
+  const logs=Object.values(chEntries[id]||{}).flatMap(p=>p.logs||[]);
+  chDeleteProofs(logs).then(()=>chEntriesDoc(id).delete()).then(()=>challengesDoc.set({items:{[id]:value}},{merge:true}))
+    .then(()=>{ chOpenId=null; chRefresh(); }).catch(err=>alert('Could not delete: '+err.message));
+}
+
 // init
 startSync();
 startAvailSync();
 startPromoSync();
+startChallengeSync();
 updateWaiverStatus();
 </script>
 
