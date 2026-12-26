@@ -318,6 +318,32 @@
   @starting-style{.modal-backdrop.active .modal{opacity:0;transform:scale(.97);}}
   .preview-note{background:var(--navy);color:#fff;text-align:center;font-size:14px;padding:9px 16px;}
 
+  /* my classes */
+  .linkish{background:none;border:none;padding:4px 0;color:var(--blue);font-size:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  #bookAccount{margin:-26px 0 36px;}
+  #myRoot{max-width:640px;margin:0 auto;}
+  #myRoot p{font-size:15px;line-height:1.5;margin:0 0 10px;}
+  .my-signin .hint{margin:16px 0 0 !important;}
+  .my-hello{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.2;color:var(--navy);margin:0 0 20px;overflow-wrap:anywhere;}
+  .my-tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .my-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 14px;font-size:15px;}
+  .my-box h3{font-size:17px;font-weight:600;color:var(--navy);margin:0 0 12px;}
+  .my-box strong{color:var(--navy);} .my-tiles strong{display:block;margin-bottom:6px;}
+  .my-count{text-align:center;}
+  .my-count b{display:block;font-family:var(--serif);font-weight:400;font-size:56px;line-height:1.1;color:var(--navy);}
+  .my-goal b{font-size:26px;color:var(--navy);}
+  .my-bar{height:10px;border-radius:5px;background:#e9e5de;overflow:hidden;margin:4px 0 12px;}
+  .my-bar span{display:block;height:100%;border-radius:5px;background:var(--blue);}
+  .my-goals{display:grid;grid-template-columns:repeat(7,minmax(0,52px));gap:6px;margin-bottom:8px;}
+  .my-goals button{height:44px;padding:0;}
+  .my-goals button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);}
+  .my-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;}
+  .my-row span:first-child{min-width:0;overflow-wrap:anywhere;} .my-row small{display:block;font-size:14px;color:var(--muted);}
+  .my-row button{flex-shrink:0;}
+  .my-box summary{cursor:pointer;font-weight:600;color:var(--navy);min-height:24px;}
+  .my-box[open] summary{margin-bottom:12px;}
+  .my-ask{display:flex;flex-wrap:wrap;gap:10px;} .my-ask input{flex:1 1 200px;}
+
   @media (max-width:600px){
     .header-in{padding-top:8px;}
     .brand{gap:8px;padding-bottom:32px;}
@@ -327,6 +353,8 @@
     body:not(:has(#tab-request.active)) header h1 .w-pilates{display:inline-block;margin-top:0;}
     .monogram{width:37vw;margin-right:-6px;}
     main{padding:20px 12px 56px;}
+    nav button{padding:12px 11px;font-size:15px;}
+    .my-box{padding:18px 16px;}
     .card{padding:24px 18px;}
     #slotPickerWrap{padding:14px 10px;}
     #slotTimeList{padding:0 4px;}
@@ -353,6 +381,7 @@
   <nav>
     <button id="tab-request" class="active" onclick="showView('request')">Book a Class</button>
     <button id="tab-challenges" onclick="showView('challenges')">Challenges</button>
+    <button id="tab-my" onclick="showView('my')">My Classes</button>
     <button id="tab-dashboard" onclick="showView('dashboard')" style="display:none;">Dashboard</button>
     <button id="tab-calendar" onclick="showView('calendar')" style="display:none;">Calendar</button>
     <button id="tab-clients" onclick="showView('clients')" style="display:none;">Clients</button>
@@ -382,6 +411,7 @@
           </div>
         </div>
         <div class="hint contact-hint">Please use the same name and contact info every time you book — this keeps your session history and profile up to date.</div>
+        <div class="hint" id="bookAccount"></div>
 
         <div class="field">
           <div class="group-label">Select a Date &amp; Time</div>
@@ -477,6 +507,11 @@
     <div id="challengesRoot"></div>
   </section>
 
+  <!-- MY CLASSES -->
+  <section id="view-my" class="view">
+    <div id="myRoot"></div>
+  </section>
+
   <!-- CLIENTS -->
   <section id="view-clients" class="view">
     <div class="card">
@@ -486,6 +521,7 @@
       <div style="margin-top:4px;margin-bottom:16px;">
         <input type="text" id="clientSearch" placeholder="Search by name or contact…" oninput="renderClients()" style="max-width:320px;">
       </div>
+      <div id="linkRequests"></div>
       <div id="clientList"></div>
     </div>
   </section>
@@ -877,6 +913,13 @@ function makePreviewDb(){
   store['requests/s1']=mk('Sample Client A',3,'08:00','pending','foundational',['reformer']);
   store['requests/s2']=mk('Sample Client B',4,'09:00','confirmed','progressive',['mat','reformer']);
   store['requests/s3']=mk('Sample Client C',-6,'10:00','confirmed','restore',['mat']);
+  [[-2,'foundational'],[-5,'progressive'],[-9,'foundational'],[-12,'restore'],[-16,'foundational'],[-19,'progressive']].forEach(([n,type],i)=>{
+    store['requests/v'+i]=Object.assign(mk('Sample Visitor',n,'10:00','confirmed',type,['reformer']),{clientContact:'visitor@example.com'});
+  });
+  store['requests/v6']=Object.assign(mk('Sample Visitor',5,'08:00','confirmed','foundational',['reformer']),{clientContact:'visitor@example.com'});
+  store['requests/v7']=Object.assign(mk('Sample V',-33,'09:00','confirmed','restore',['mat']),{clientContact:'(555) 010-0142'});
+  for(let i=0;i<7;i++){ const x=store['requests/v'+i]; store['clientClasses/visitor_v'+i]={uid:'visitor',requestId:'v'+i,date:x.date,time:x.time,classType:x.classType,format:x.format,equipment:x.equipment,status:x.status}; }
+  store['clientProfiles/visitor']={uid:'visitor',email:'visitor@example.com',name:'Sample Visitor',contact:'',weeklyGoal:0,createdAt:''};
   const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
   const plain=o=>o&&typeof o==='object'&&!Array.isArray(o)&&!o.__op;
   function apply(target,src){
@@ -892,7 +935,7 @@ function makePreviewDb(){
   // The preview keeps the same doors shut as the real database rules.
   const isGrace=()=>!!previewAuth.user&&previewAuth.user.uid==='grace';
   const openTo=path=>isGrace()||/^settings\/(availability|busySlots|promos|challenges|challengeBoard_.+)$/.test(path)
-    ||(!!previewAuth.user&&/^(challengePeople|challengeProofs)\//.test(path)&&path.includes(previewAuth.user.uid));
+    ||(!!previewAuth.user&&/^(challengePeople|challengeProofs|clientProfiles|clientClasses)\//.test(path)&&path.includes(previewAuth.user.uid));
   const denied=()=>Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'});
   const snap=path=>({id:path.split('/')[1],exists:path in store,data:()=>clone(store[path])});
   const listen=(read,cb,may,fail)=>{ if(!may){ setTimeout(()=>fail&&fail(denied()),0); return ()=>{}; } const s=()=>cb(read()); subs.push(s); setTimeout(s,0); return ()=>{ const i=subs.indexOf(s); if(i>=0) subs.splice(i,1); }; };
@@ -907,7 +950,10 @@ function makePreviewDb(){
   });
   const all=name=>({docs:Object.keys(store).filter(p=>p.startsWith(name+'/')).map(snap)});
   let next=1;
-  return {collection:name=>({
+  return {
+  batch:()=>{ const ops=[]; return {set:(d,v)=>{ ops.push(()=>d.set(v)); },commit:async()=>{ for(const f of ops) await f(); }}; },
+  collection:name=>({
+    where:(field,op,value)=>({onSnapshot:(cb,fail)=>listen(()=>({docs:all(name).docs.filter(x=>x.data()[field]===value)}),cb,isGrace()||(!!previewAuth.user&&field==='uid'&&value===previewAuth.user.uid),fail)}),
     doc:id=>doc(name+'/'+(id||'n'+next++)),
     add:async v=>{ const d=doc(name+'/n'+next++); await d.set(v); return d; },
     onSnapshot:(cb,fail)=>listen(()=>all(name),cb,isGrace(),fail)
@@ -983,6 +1029,7 @@ function instructorLogin(){
 function setAdmin(on){
   isAdmin=on;
   ADMIN_VIEWS.forEach(v=>{ document.getElementById('tab-'+v).style.display=on?'':'none'; });
+  document.getElementById('tab-my').style.display=on?'none':'';
   if(!on){
     ['requestList','statsGrid','clientList','calGrid'].forEach(id=>{ document.getElementById(id).innerHTML=''; });
     document.getElementById('exportText').value='';
@@ -997,6 +1044,7 @@ function startAuth(){
     stopAdminSync(); setAdmin(false);
     currentUser=user||null;
     document.getElementById('instructorLoginBtn').textContent=user?'Sign Out':'Instructor Login';
+    myReset();
     chAuthChanged();
     if(user) startAdminSync(user);
   });
@@ -1010,9 +1058,9 @@ function startAdminSync(user){
     if(!isAdmin){
       setAdmin(true);
       startAdminExtras();
-      if(wantDashboard){ wantDashboard=false; showView('dashboard'); }
+      if(wantDashboard||document.getElementById('view-my').classList.contains('active')){ wantDashboard=false; showView('dashboard'); }
     }
-    syncBusySlots();
+    syncBusySlots(); queueLinks();
     if(document.getElementById('view-dashboard').classList.contains('active')) renderDashboard();
     if(document.getElementById('view-calendar').classList.contains('active')) renderCalendar();
     if(document.getElementById('view-clients').classList.contains('active')) renderClients();
@@ -1025,7 +1073,7 @@ function startAdminSync(user){
     } else if(wantDashboard){
       alert('That Google account does not have access to the dashboard.');
       auth.signOut();
-    }
+    } else myStart(user);
     wantDashboard=false;
     if(isAdmin){ stopAdminSync(); setAdmin(false); chAuthChanged(); }
   });
@@ -1035,6 +1083,7 @@ function startAdminExtras(){
     clientNotes=doc.exists?(doc.data()||{}):{};
     if(document.getElementById('view-clients').classList.contains('active')) renderClients();
   }, function(err){ console.error(err); });
+  startClientLinks(); renderBookAccount();
   chAuthChanged();
 }
 function stopAdminSync(){
@@ -1144,6 +1193,7 @@ function showView(name){
   if(name==='calendar') renderCalendar();
   if(name==='clients') renderClients();
   if(name==='challenges') renderChallenges();
+  if(name==='my') renderMy();
 }
 
 // ---------- availability editor ----------
@@ -1375,6 +1425,7 @@ function slotCalNav(dir){
 }
 
 function renderSlotPicker(){
+  myRefresh(); // Book again depends on the open times
   const msg=document.getElementById('slotPickerMsg');
   const cal=document.getElementById('slotPickerCal');
   if(!msg||!cal) return;
@@ -1637,7 +1688,7 @@ document.getElementById('requestForm').addEventListener('submit',function(e){
     waiverAgreed:true, waiverDate:new Date().toISOString(), waiverSignature:capturedSignature,
     status:'pending', createdAt:new Date().toISOString()
   };
-  requestsCollection.add(req).then(function(){
+  saveBooking(req).then(function(){
     form.reset();
     waiverRemember(req.clientContact.toLowerCase());
     clearSignature(); capturedSignature='';
@@ -1648,6 +1699,7 @@ document.getElementById('requestForm').addEventListener('submit',function(e){
     slotCalOffset=0;
     document.querySelectorAll('.pill').forEach(l=>l.classList.toggle('checked',l.querySelector('input').checked));
     updateWaiverStatus();
+    prefillBooking();
     renderSlotPicker();
     const msg=document.getElementById('confirmMsg');
     msg.style.display='block';
@@ -2285,6 +2337,260 @@ function renderCalendar(){
   document.getElementById('calGrid').innerHTML=html;
 }
 
+// ---------- my classes (a client's own page) ----------
+// clientProfiles/<uid>             private to that person and Grace: name, weekly goal, other contact info
+// clientClasses/<uid>_<requestId>  private to that person and Grace: date, time, class type and status only.
+// Clients never read `requests`: Grace's dashboard copies over just what they need.
+const profilesCollection = db.collection('clientProfiles');
+const clientClassesCollection = db.collection('clientClasses');
+let myProfile, myClasses=null, myError='', myCreating=false, myEditGoal=false, myUnsubs=[], myWasSignedIn=false; // the signed-in client
+let allProfiles=null, allClientClasses=null, linkTimer=null; // Grace only
+
+function myReset(){
+  myUnsubs.forEach(f=>f()); myUnsubs=[];
+  myProfile=undefined; myClasses=null; myError=''; myCreating=false; myEditGoal=false;
+  allProfiles=null; allClientClasses=null; clearTimeout(linkTimer);
+  document.getElementById('linkRequests').innerHTML='';
+  if(!currentUser&&myWasSignedIn) ['r_name','r_contact','chj_name','chj_contact'].forEach(id=>{ document.getElementById(id).value=''; }); // shared devices
+  myWasSignedIn=!!currentUser;
+  updateWaiverStatus();
+  renderBookAccount(); myRefresh();
+}
+function myFail(err){ console.error(err); myError='Your classes could not load. Check your connection and refresh.'; myRefresh(); }
+function myStart(user){
+  const uid=user.uid;
+  myUnsubs.push(profilesCollection.doc(uid).onSnapshot(d=>{ myProfile=d.exists?d.data():null; myRefresh(); },myFail));
+  myUnsubs.push(clientClassesCollection.where('uid','==',uid).onSnapshot(s=>{ myClasses=s.docs.map(d=>d.data()); myRefresh(); },myFail));
+  prefillBooking();
+}
+function myRefresh(){ if(document.getElementById('view-my').classList.contains('active')) renderMy(); }
+
+// ----- booking while signed in -----
+function classCopy(uid,id,r){
+  return {uid,requestId:id,date:r.date||'',time:r.time||'',classType:r.classType||'',format:r.format||'',
+    equipment:Array.isArray(r.equipment)?r.equipment:[],status:r.status||'pending'};
+}
+function saveBooking(req){
+  if(!currentUser||isAdmin) return requestsCollection.add(req);
+  const uid=currentUser.uid, ref=requestsCollection.doc(), batch=db.batch();
+  batch.set(ref,Object.assign({},req,{uid}));
+  batch.set(clientClassesCollection.doc(uid+'_'+ref.id),classCopy(uid,ref.id,req));
+  return batch.commit();
+}
+function prefillBooking(){
+  if(!currentUser||isAdmin) return;
+  const name=document.getElementById('r_name'), contact=document.getElementById('r_contact');
+  if(!name.value) name.value=(myProfile&&myProfile.name)||currentUser.displayName||'';
+  if(!contact.value) contact.value=currentUser.email||'';
+  updateWaiverStatus();
+}
+function renderBookAccount(){
+  const el=document.getElementById('bookAccount');
+  el.style.display=isAdmin?'none':'';
+  el.innerHTML=currentUser
+    ? 'Signed in as '+escapeHtml(currentUser.email)+'. This class will show up in My Classes.'
+    : 'Want to keep track of your classes? <button type="button" class="linkish" onclick="signInWithGoogle()">Sign in with Google</button> (optional)';
+}
+
+// ----- the numbers -----
+function myEnded(k){
+  const [y,m,d]=k.date.split('-').map(Number), [h,mn]=k.time.split(':').map(Number);
+  return new Date(y,m-1,d,h,mn+SESSION_DURATION)<=new Date();
+}
+function myTimed(){ return (myClasses||[]).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k.date)&&/^\d{2}:\d{2}$/.test(k.time)); }
+// Classes elsewhere that they logged for a challenge. The same class in two challenges counts once.
+function myOutside(){
+  const seen={};
+  Object.values(chMine).filter(Boolean).forEach(p=>(Array.isArray(p.logs)?p.logs:[]).forEach(l=>{
+    if(l&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&l.date<=toYMD(new Date())) seen[[l.date,l.studio,l.type].join('|')]={date:l.date,label:l.studio+(l.type?' · '+l.type:'')};
+  }));
+  return Object.values(seen);
+}
+function myDone(){
+  return myTimed().filter(k=>k.status==='confirmed'&&myEnded(k))
+    .map(k=>({date:k.date,label:'With Grace'+(CLASS_TYPE_LABELS[k.classType]?' · '+CLASS_TYPE_LABELS[k.classType]:'')}))
+    .concat(myOutside()).sort((a,b)=>b.date.localeCompare(a.date));
+}
+function myWeek(ds,back){ // the Sunday that starts this date's week, like the booking calendar
+  const [y,m,d]=ds.split('-').map(Number), t=new Date(y,m-1,d);
+  t.setDate(t.getDate()-t.getDay()-7*(back||0));
+  return toYMD(t);
+}
+function myStreak(done,goal){ // weeks in a row; this week only counts once the goal is met
+  const per={}; done.forEach(k=>{ const w=myWeek(k.date); per[w]=(per[w]||0)+1; });
+  const met=i=>(per[myWeek(toYMD(new Date()),i)]||0)>=goal;
+  let n=met(0)?1:0, i=1;
+  while(met(i)){ n++; i++; }
+  return n;
+}
+
+// Is there an open time that fits this class? Times are saved as online, in person or both, not by class type.
+function myCanRebook(k){
+  return Object.keys(availSettings.dates||{}).some(ds=>getAvailableSlotsForDate(ds).some(t=>{ const f=getSlotFormat(ds,t); return f==='both'||!k.format||f===k.format; }));
+}
+
+// ----- the page -----
+function myBar(n,goal){ return '<div class="my-bar"><span style="width:'+Math.min(100,n/goal*100)+'%"></span></div>'; }
+function myWhen(k){ return formatDate(k.date)+' at '+formatTime(k.time); }
+function myWhat(k){ return [CLASS_TYPE_LABELS[k.classType],k.format==='online'?'Online':k.format==='in-person'?'In person':'',k.equipment.map(e=>EQUIP_LABELS[e]||'').filter(Boolean).join(', ')].filter(Boolean).map(escapeHtml).join(' · '); }
+function myBadge(k){ return '<span class="badge '+escapeHtml(k.status)+'">'+escapeHtml(k.status)+'</span>'; }
+
+function renderMy(){
+  const root=document.getElementById('myRoot'), typed=document.getElementById('my_contact');
+  const keep=typed?{v:typed.value,focus:document.activeElement===typed}:null;
+  const openPast=!!root.querySelector('#myPast[open]'), openLink=!!root.querySelector('#myLink[open]');
+  root.innerHTML=myHTML();
+  if(openPast) root.querySelector('#myPast')?.setAttribute('open','');
+  if(openLink) root.querySelector('#myLink')?.setAttribute('open','');
+  const again=document.getElementById('my_contact');
+  if(keep&&again){ again.value=keep.v; if(keep.focus) again.focus(); }
+}
+function myHTML(){
+  if(!currentUser) return '<div class="card my-signin"><h2>My Classes</h2>'+
+    '<p>See your next class, set a weekly goal and keep up with your challenges.</p>'+
+    '<button type="button" class="primary" onclick="signInWithGoogle()">Continue with Google</button>'+
+    '<p class="hint">Only you and Grace can see this page. You can still book without signing in.</p></div>';
+  if(myError) return '<div class="warning">'+myError+'</div>';
+  if(myProfile===undefined||!myClasses) return '<div class="empty">Loading your classes…</div>';
+  if(myProfile===null){ myCreate(); return '<div class="empty">Setting up your page…</div>'; }
+
+  const done=myDone(), today=toYMD(new Date()), goal=Number(myProfile.weeklyGoal)||0;
+  const live=myTimed().filter(k=>['pending','confirmed'].includes(k.status));
+  const next=live.filter(k=>!myEnded(k)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const last=live.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).find(k=>CLASS_TYPE_LABELS[k.classType]);
+  const first=(String(myProfile.name||'').trim().split(/\s+/)[0])||'there';
+
+  let h='<h2 class="my-hello">Welcome back, '+escapeHtml(first)+'!</h2><div class="my-tiles">'+
+    '<div class="my-box my-count"><b>'+done.length+'</b><strong>'+(done.length===1?'Class':'Classes')+' completed</strong></div>'+
+    '<div class="my-box"><strong>Next class</strong>'+(next.length
+      ? '<p>'+myWhen(next[0])+'</p>'+myBadge(next[0])
+      : '<p>Nothing booked yet.</p><button type="button" class="linkish" onclick="showView(\'request\')">Book a class</button>')+'</div></div>';
+
+  h+='<section class="my-box"><h3>Weekly goal</h3>';
+  if(!goal||myEditGoal){
+    h+='<p id="my_goal_l">How many classes do you want to take each week?</p><div class="my-goals" role="group" aria-labelledby="my_goal_l">'+
+      [1,2,3,4,5,6,7].map(n=>'<button type="button" class="secondary" aria-pressed="'+(n===goal)+'" onclick="mySetGoal('+n+')">'+n+'</button>').join('')+'</div>'+
+      (goal?'<button type="button" class="linkish" onclick="myEditGoal=false;renderMy()">Cancel</button>':'');
+  } else {
+    const wk=myWeek(today), n=done.filter(k=>myWeek(k.date)===wk).length;
+    const booked=next.filter(k=>k.status==='confirmed'&&myWeek(k.date)===wk).length, streak=myStreak(done,goal);
+    h+='<p class="my-goal"><b>'+n+'/'+goal+'</b> '+(goal===1?'class':'classes')+' this week</p>'+myBar(n,goal)+
+      '<p>'+(streak?'<b>'+streak+' week streak</b>':n>=goal?'':'Reach your goal this week to start a streak.')+(booked?(streak?' · ':' ')+booked+' more booked this week':'')+'</p>'+
+      '<button type="button" class="linkish" onclick="myEditGoal=true;renderMy()">Change goal</button>';
+  }
+  h+='</section>';
+
+  if(next.length>1) h+='<section class="my-box"><h3>Coming up</h3>'+next.slice(1).map(k=>'<div class="my-row"><span>'+myWhen(k)+'<small>'+myWhat(k)+'</small></span>'+myBadge(k)+'</div>').join('')+'</section>';
+
+  const joined=challenges.filter(c=>chMine[c.id]&&chStatus(c)!=='past');
+  if(joined.length) h+='<section class="my-box"><h3>My challenges</h3>'+joined.map(c=>{
+    const me=chBoard(c).find(r=>r.key===chMyKey()); if(!me) return '';
+    return '<div class="my-ch"><div class="my-row"><span>'+escapeHtml(c.name)+'<small>'+
+      (chStatus(c)==='upcoming'?'Starts '+formatDate(c.start):me.n+'/'+c.goal+' classes'+(me.n?' · '+chOrdinal(me.rank)+' place':''))+'</small></span>'+
+      '<button type="button" class="secondary small" onclick="myOpenChallenge('+jsArg(c.id)+')">View</button></div>'+myBar(me.n,c.goal)+'</div>';
+  }).join('')+'</section>';
+
+  if(last&&myCanRebook(last)) h+='<section class="my-box"><h3>Book again</h3><div class="my-row"><span>'+escapeHtml(CLASS_TYPE_LABELS[last.classType])+'<small>'+myWhat(Object.assign({},last,{classType:''}))+'</small></span>'+
+    '<button type="button" class="primary" onclick="myBookAgain('+jsArg(last.requestId)+')">Pick a time</button></div></section>';
+
+  h+='<details class="my-box" id="myPast"><summary>Past classes ('+done.length+')</summary>'+
+    (done.length?done.map(k=>'<div class="my-row"><span>'+formatDate(k.date)+'<small>'+escapeHtml(k.label)+'</small></span></div>').join(''):'<p>Classes appear here once they\'re confirmed and finished.</p>')+
+    '<p class="hint">Classes you booked before signing in appear after Grace next opens her dashboard.</p></details>';
+
+  const typed=chContactKey(myProfile.contact), linked=typed&&typed===myProfile.okContact;
+  h+='<details class="my-box" id="myLink"><summary>Missing some classes?</summary>'+
+    (typed?'<p>'+(linked?'Classes booked with '+escapeHtml(myProfile.contact)+' are linked.':'Waiting for Grace to confirm '+escapeHtml(myProfile.contact)+' is yours.')+'</p>':'')+
+    '<form onsubmit="event.preventDefault();myAskLink()"><label for="my_contact">Phone number or other email you\'ve booked with</label>'+
+    '<div class="my-ask"><input type="text" id="my_contact" maxlength="100" autocomplete="off"><button type="submit" class="secondary">Ask Grace to link it</button></div></form></details>';
+
+  return h+'<p class="hint">Signed in as '+escapeHtml(currentUser.email)+'. Only you and Grace can see this page. <button type="button" class="linkish" onclick="auth.signOut()">Sign out</button></p>';
+}
+function myCreate(){
+  if(myCreating) return;
+  myCreating=true;
+  const u=currentUser;
+  profilesCollection.doc(u.uid).set({uid:u.uid,email:u.email,name:(u.displayName||u.email.split('@')[0]).slice(0,100),contact:'',weeklyGoal:0,createdAt:new Date().toISOString()})
+    .catch(err=>{ if(currentUser===u) myFail(err); });
+}
+function mySave(change){ return profilesCollection.doc(currentUser.uid).update(change).catch(err=>alert('Could not save: '+err.message)); }
+function mySetGoal(n){ myEditGoal=false; mySave({weeklyGoal:n}); }
+function myAskLink(){
+  const el=document.getElementById('my_contact'), v=el.value.trim();
+  if(!chValidContact(v)){ alert('Please enter a full email address or phone number.'); return; }
+  if(chContactKey(v)===chContactKey(currentUser.email)){ alert('That\'s the email you\'re signed in with, so those classes are already linked.'); return; }
+  el.value=''; mySave({contact:v});
+}
+function myOpenChallenge(id){ chOpenId=id; showView('challenges'); window.scrollTo(0,0); }
+function myBookAgain(id){
+  const k=(myClasses||[]).find(x=>x.requestId===id); if(!k) return;
+  showView('request');
+  const pick=(group,values)=>document.querySelectorAll('#'+group+' input').forEach(i=>{ i.checked=values.includes(i.value); });
+  pick('r_classtype_group',[k.classType]);
+  if(k.format) pick('r_format_group',[k.format]);
+  pick('r_equipment_group',k.equipment);
+  document.querySelectorAll('#requestForm .pill').forEach(l=>l.classList.toggle('checked',l.querySelector('input').checked));
+  prefillBooking();
+  document.getElementById('slotPickerWrap').scrollIntoView({block:'center'});
+}
+
+// ----- Grace's side: keep each client's private list up to date -----
+function startClientLinks(){
+  const fail=err=>console.error('Could not load client accounts',err);
+  myUnsubs.push(profilesCollection.onSnapshot(s=>{ allProfiles=s.docs.map(d=>d.data()); queueLinks(); },fail));
+  myUnsubs.push(clientClassesCollection.onSnapshot(s=>{ allClientClasses={}; s.docs.forEach(d=>{ allClientClasses[d.id]=d.data(); }); queueLinks(); },fail));
+}
+function bookingKeys(r){
+  return [r.clientContact,r.clientEmail,r.clientPhone].filter(Boolean)
+    .flatMap(v=>[v].concat(String(v).split(' / '))).map(chContactKey).filter(Boolean);
+}
+// Booked while signed in: that account. Otherwise the verified Google email, or contact info Grace confirmed.
+function bookingOwners(r){
+  if(r.uid) return [r.uid];
+  const keys=bookingKeys(r);
+  return allProfiles.filter(p=>keys.includes(chContactKey(p.email))||(p.okContact&&keys.includes(p.okContact))).map(p=>p.uid);
+}
+function queueLinks(){ clearTimeout(linkTimer); linkTimer=setTimeout(syncClientClasses,400); renderLinkRequests(); }
+function syncClientClasses(){
+  if(!isAdmin||!allProfiles||!allClientClasses) return;
+  const want={}, flat=k=>JSON.stringify([k.uid,k.requestId,k.date,k.time,k.classType,k.format,k.equipment,k.status]);
+  const oops=err=>console.error('Could not update a client\'s classes',err);
+  allRequests.forEach(r=>bookingOwners(r).forEach(uid=>{ want[uid+'_'+r.id]=classCopy(uid,r.id,r); }));
+  Object.entries(want).forEach(([id,k])=>{
+    if(allClientClasses[id]&&flat(allClientClasses[id])===flat(k)) return;
+    allClientClasses[id]=k;
+    clientClassesCollection.doc(id).set(k).catch(oops);
+  });
+  Object.entries(allClientClasses).filter(([id])=>!want[id]).forEach(([id,k])=>{
+    const drop=()=>{ delete allClientClasses[id]; return clientClassesCollection.doc(id).delete(); };
+    if(allRequests.some(r=>r.id===k.requestId)) drop().catch(oops);
+    // a brand-new booking can arrive here before its request does, so check it's really gone
+    else requestsCollection.doc(k.requestId).get().then(d=>d.exists?null:drop()).catch(oops);
+  });
+}
+function renderLinkRequests(){
+  const el=document.getElementById('linkRequests'); if(!isAdmin||!allProfiles){ el.innerHTML=''; return; }
+  const ask=allProfiles.filter(p=>{ const k=chContactKey(p.contact); return k&&k!==p.okContact&&k!==chContactKey(p.email); });
+  const linked=allProfiles.filter(p=>p.okContact);
+  el.innerHTML=ask.map(p=>{
+    const found=allRequests.filter(r=>!r.uid&&bookingKeys(r).includes(chContactKey(p.contact)));
+    const names=[...new Set(found.map(r=>(r.clientName||'').trim()).filter(Boolean))].slice(0,3);
+    return '<div class="my-box"><strong>'+escapeHtml(p.name)+' wants to link '+escapeHtml(p.contact)+'</strong><p>Signed in as '+escapeHtml(p.email)+'. '+
+      (found.length?found.length+' '+(found.length===1?'booking':'bookings')+' found, booked as '+escapeHtml(names.join(', ')||'(no name)')+'.':'No bookings found with this contact info.')+
+      ' Only confirm if you know it\'s theirs: they\'ll see the dates and times of those classes.</p><div class="request-actions">'+
+      '<button type="button" class="primary small" onclick="answerLink('+jsArg(p.uid)+',true)">Confirm</button>'+
+      '<button type="button" class="secondary small" onclick="answerLink('+jsArg(p.uid)+',false)">Decline</button></div></div>';
+  }).join('')+(linked.length?'<details class="my-box"><summary>Linked contact info ('+linked.length+')</summary>'+linked.map(p=>
+    '<div class="my-row"><span>'+escapeHtml(p.name)+'<small>'+escapeHtml(p.email)+' · '+escapeHtml(p.okContact)+'</small></span><button type="button" class="danger small" onclick="unlinkContact('+jsArg(p.uid)+')">Unlink</button></div>').join('')+'</details>':'');
+}
+function answerLink(uid,yes){
+  const p=allProfiles.find(x=>x.uid===uid); if(!p) return;
+  profilesCollection.doc(uid).update(yes?{okContact:chContactKey(p.contact)}:{contact:p.okContact||''}).catch(err=>alert('Could not save: '+err.message));
+}
+function unlinkContact(uid){
+  if(!confirm('Unlink this contact info? They will no longer see classes booked with it.')) return;
+  profilesCollection.doc(uid).update({okContact:'',contact:''}).catch(err=>alert('Could not save: '+err.message));
+}
+
 // ---------- challenges ----------
 // settings/challenges           public: the challenges themselves
 // settings/challengeBoard_<id>  public: first name, last initial and class count. Written by Grace's dashboard.
@@ -2334,7 +2640,7 @@ function chValidContact(c){
   c=c.trim();
   return c.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) : chContactKey(c)!=='';
 }
-function chMyKey(){ return currentUser?currentUser.uid:''; }
+function chMyKey(){ return currentUser?currentUser.uid:null; } // null, not '': people who joined before Google sign-in have a blank id
 function chPublicName(n){
   const parts=String(n||'').trim().split(/\s+/).filter(Boolean);
   if(!parts.length) return 'Guest';
@@ -2398,7 +2704,7 @@ function chAuthChanged(){
   if(document.getElementById('chJoinModal').classList.contains('active')) chShowJoinStep();
 }
 function chSyncError(err){ console.error(err); chReady=true; chError='Challenges could not load. Check your connection and refresh.'; chRefresh(); }
-function chRefresh(){ if(document.getElementById('view-challenges').classList.contains('active')) renderChallenges(); }
+function chRefresh(){ myRefresh(); if(document.getElementById('view-challenges').classList.contains('active')) renderChallenges(); }
 
 // How a participant's bookings are recognised: their verified Google email always counts. A different
 // email or phone they typed in only counts once Grace confirms it's theirs, so nobody can type
@@ -2438,7 +2744,7 @@ function chCountedFor(c,p){
       if(new Date(y,m-1,d,h,mn+SESSION_DURATION)>now) return; // not taken yet
       const keys=[r.clientContact,r.clientEmail,r.clientPhone].filter(Boolean)
         .flatMap(v=>[v].concat(String(v).split(' / '))).map(chContactKey).filter(Boolean);
-      const same=keys.length?keys.some(k=>mine.includes(k))
+      const same=r.uid?r.uid===p.uid:keys.length?keys.some(k=>mine.includes(k))
         :(!!p.legacyKey||p.contactOk===true)&&(r.clientName||'').trim().toLowerCase()===(p.name||'').trim().toLowerCase();
       if(same) out.push({date:r.date,label:'With Grace'+(CLASS_TYPE_LABELS[r.classType]?' · '+CLASS_TYPE_LABELS[r.classType]:'')});
     });
