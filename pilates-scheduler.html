@@ -2525,18 +2525,11 @@ function myEnded(k){
   return new Date(y,m-1,d,h,mn+SESSION_DURATION)<=new Date();
 }
 function myTimed(){ return (myClasses||[]).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k.date)&&/^\d{2}:\d{2}$/.test(k.time)); }
-// Classes elsewhere that they logged for a challenge. The same class in two challenges counts once.
-function myOutside(){
-  const seen={};
-  Object.values(chMine).filter(Boolean).forEach(p=>(Array.isArray(p.logs)?p.logs:[]).forEach(l=>{
-    if(l&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&l.date<=toYMD(new Date())) seen[[l.date,l.studio,l.type].join('|')]={date:l.date,label:l.studio+(l.type?' · '+l.type:'')};
-  }));
-  return Object.values(seen);
-}
+// Only classes with Grace count here. Outside classes count toward the challenge they were logged for, nowhere else.
 function myDone(){
   return myTimed().filter(k=>k.status==='confirmed'&&myEnded(k))
-    .map(k=>({date:k.date,label:'With Grace'+(CLASS_TYPE_LABELS[k.classType]?' · '+CLASS_TYPE_LABELS[k.classType]:'')}))
-    .concat(myOutside()).sort((a,b)=>b.date.localeCompare(a.date));
+    .map(k=>({date:k.date,label:CLASS_TYPE_LABELS[k.classType]||'Class'}))
+    .sort((a,b)=>b.date.localeCompare(a.date));
 }
 function myWeek(ds,back){ // the Sunday that starts this date's week, like the booking calendar
   const [y,m,d]=ds.split('-').map(Number), t=new Date(y,m-1,d);
@@ -2622,7 +2615,7 @@ function myHTML(){
 
   h+='<details class="my-box" id="myPast"><summary>Past classes ('+done.length+')</summary>'+
     (done.length?done.map(k=>'<div class="my-row"><span>'+formatDate(k.date)+'<small>'+escapeHtml(k.label)+'</small></span></div>').join(''):'<p>Classes appear here once they\'re confirmed and finished.</p>')+
-    '<p class="hint">Classes you booked before signing in appear after Grace next opens her dashboard.</p></details>';
+    '<p class="hint">Only classes with Grace count here and toward your weekly goal. Classes you booked before signing in appear after Grace next opens her dashboard.</p></details>';
 
   const typed=chContactKey(myProfile.contact), linked=typed&&typed===myProfile.okContact;
   h+='<details class="my-box" id="myLink"><summary>Missing some classes?</summary>'+
@@ -3213,7 +3206,7 @@ function chRemovePerson(id,key){
 }
 
 function chOpenEdit(id){
-  const c=challenges.find(x=>x.id===id)||{name:'',desc:'',start:'',end:'',goal:10,counts:'any',reward:'',color:'#B9D3E9',image:''};
+  const c=challenges.find(x=>x.id===id)||{name:'',desc:'',start:'',end:'',goal:10,counts:'grace',reward:'',color:'#B9D3E9',image:''};
   chEditId=id;
   document.getElementById('chEditForm').reset();
   document.getElementById('chEditTitle').textContent=id?'Edit Challenge':'New Challenge';
