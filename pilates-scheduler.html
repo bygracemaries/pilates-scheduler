@@ -1012,26 +1012,73 @@ let unsubRequests=null, unsubNotes=null;
 
 function isDashboardUnlocked(){ return isAdmin; }
 
-function signInWithGoogle(){
+// Sign-in goes straight to Google and back to this page. Firebase's own pop-up passes through
+// firebaseapp.com, which iPhones can block ("missing initial state").
+// SITE_URL must be listed in Google Cloud > Credentials > Web client > Authorized redirect URIs.
+const SITE_URL='https://bygracemaries.github.io/pilates-scheduler/pilates-scheduler.html';
+const GOOGLE_CLIENT_ID='576970550063-efnd257fltppa67lmh4gda59cof2ughd.apps.googleusercontent.com'; // public, not a secret
+const SIGNIN_KEY='googleSignIn';
+let signingIn=false;
+
+function signInWithGoogle(forDashboard){
   if(/FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly/i.test(navigator.userAgent)){
     alert('Google sign-in does not work inside this app. Please open this page in Safari or Chrome.'); return;
   }
-  const provider=new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({prompt:'select_account'});
-  auth.signInWithPopup(provider).catch(function(err){
-    wantDashboard=false;
-    if(err.code==='auth/popup-closed-by-user'||err.code==='auth/cancelled-popup-request') return;
-    console.error(err);
-    if(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment'){
-      alert('The sign-in window was blocked. Allow pop-ups for this page, or open it in Safari or Chrome, then try again.');
-    } else alert('Could not sign in: '+err.message);
-  });
+  wantDashboard=forDashboard===true;
+  if(PREVIEW_MODE){ auth.signInWithPopup(); return; }
+  const rand=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  const go={state:rand(),nonce:rand(),at:Date.now(),place:signInPlace()};
+  try{ localStorage.setItem(SIGNIN_KEY,JSON.stringify(go)); }
+  catch(e){ alert('Your browser is blocking this page from saving anything, so sign-in can\'t work. Please turn off private browsing or allow cookies, then try again.'); return; }
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({
+    client_id:GOOGLE_CLIENT_ID,redirect_uri:SITE_URL,response_type:'token id_token',scope:'openid email profile',
+    state:go.state,nonce:go.nonce,prompt:'select_account'}));
+}
+
+// Where they were, so signing in doesn't lose their place or what they typed.
+function signInPlace(){
+  const val=id=>document.getElementById(id).value;
+  return {dashboard:wantDashboard,view:document.querySelector('.view.active').id.replace('view-',''),open:chOpenId,
+    join:document.getElementById('chJoinModal').classList.contains('active')?chJoinId:null,
+    form:{r_name:val('r_name'),r_contact:val('r_contact'),r_notes:val('r_notes')},
+    picks:Array.from(document.querySelectorAll('#requestForm .pill input:checked')).map(i=>i.name+'|'+i.value)};
+}
+function returnToPlace(p){
+  if(!p) return;
+  wantDashboard=p.dashboard===true;
+  Object.entries(p.form||{}).forEach(([id,v])=>{ const el=document.getElementById(id); if(el&&typeof v==='string') el.value=v; });
+  document.querySelectorAll('#requestForm .pill').forEach(l=>{ const i=l.querySelector('input'); i.checked=(p.picks||[]).includes(i.name+'|'+i.value); l.classList.toggle('checked',i.checked); });
+  updateWaiverStatus();
+  if(typeof p.open==='string') chOpenId=p.open;
+  if(['request','challenges','my'].includes(p.view)) showView(p.view);
+  if(typeof p.join==='string') chOpenJoin(p.join);
+}
+// Coming back from Google: the answer is in the part of the address after #.
+async function finishGoogleSignIn(){
+  const back=new URLSearchParams(location.hash.slice(1));
+  if(!back.has('state')||!(back.has('access_token')||back.has('error'))) return;
+  history.replaceState(null,'',location.pathname+location.search); // never leave the sign-in answer in the address bar
+  let go=null; try{ go=JSON.parse(localStorage.getItem(SIGNIN_KEY)); localStorage.removeItem(SIGNIN_KEY); }catch(e){}
+  if(!go||go.state!==back.get('state')||Date.now()-go.at>30*60*1000){ alert('That sign-in expired. Please try again.'); return; }
+  returnToPlace(go.place);
+  if(back.has('error')){ wantDashboard=false; if(back.get('error')!=='access_denied') alert('Could not sign in: '+back.get('error')); return; }
+  signingIn=true; myRefresh();
+  try{
+    const part=(back.get('id_token')||'').split('.')[1]||'', claims=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')));
+    if(claims.nonce!==go.nonce||claims.aud!==GOOGLE_CLIENT_ID) throw new Error('Google\'s answer did not match. Please try again.');
+    const G=firebase.auth.GoogleAuthProvider;
+    try{ await auth.signInWithCredential(G.credential(back.get('id_token'),back.get('access_token'))); }
+    catch(err){ if(!/nonce/i.test(err.code+err.message)) throw err; await auth.signInWithCredential(G.credential(null,back.get('access_token'))); }
+  }catch(err){
+    console.error(err); wantDashboard=false;
+    alert('Could not sign in: '+(err.code==='auth/network-request-failed'?'please check your connection and try again.':err.message));
+  }
+  signingIn=false; myRefresh();
 }
 
 function instructorLogin(){
-  if(currentUser){ auth.signOut(); return; }
-  wantDashboard=true;
-  signInWithGoogle();
+  if(currentUser){ wantDashboard=false; auth.signOut(); return; }
+  signInWithGoogle(true);
 }
 
 function setAdmin(on){
@@ -2566,6 +2613,7 @@ function renderMy(){
   if(keep&&again){ again.value=keep.v; if(keep.focus) again.focus(); }
 }
 function myHTML(){
+  if(!currentUser&&signingIn) return '<div class="empty">Signing you in…</div>';
   if(!currentUser) return '<div class="card my-signin"><h2>My Classes</h2>'+
     '<p>See your next class, set a weekly goal and keep up with your challenges.</p>'+
     '<button type="button" class="primary" onclick="signInWithGoogle()">Continue with Google</button>'+
@@ -3264,6 +3312,7 @@ function chDelete(id){
 }
 
 // init
+if(!PREVIEW_MODE) finishGoogleSignIn();
 startAuth();
 startAvailSync();
 startPromoSync();
