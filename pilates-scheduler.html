@@ -943,10 +943,12 @@ function makePreviewDb(){
   // The preview keeps the same doors shut as the real database rules.
   const isGrace=()=>!!previewAuth.user&&previewAuth.user.uid==='grace';
   const openTo=path=>isGrace()||/^settings\/(availability|busySlots|promos|challenges|challengeBoard_.+)$/.test(path)
-    ||(!!previewAuth.user&&/^(challengePeople|challengeProofs|clientProfiles|clientClasses)\//.test(path)&&path.includes(previewAuth.user.uid));
+    ||(!!previewAuth.user&&/^(challengePeople|challengeProofs|clientProfiles|clientClasses)\//.test(path)&&path.includes(previewAuth.user.uid))
+    ||(!!previewAuth.user&&path==='clientHistory/'+previewAuth.user.email.toLowerCase());
   const denied=()=>Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'});
   const snap=path=>({id:path.split('/')[1],exists:path in store,data:()=>clone(store[path])});
-  const listen=(read,cb,may,fail)=>{ if(!may){ setTimeout(()=>fail&&fail(denied()),0); return ()=>{}; } const s=()=>cb(read()); subs.push(s); setTimeout(s,0); return ()=>{ const i=subs.indexOf(s); if(i>=0) subs.splice(i,1); }; };
+  const fns=a=>a.filter(x=>typeof x==='function');
+  const listen=(read,[cb,fail],may)=>{ if(!may){ setTimeout(()=>fail&&fail(denied()),0); return ()=>{}; } const s=()=>cb(read()); subs.push(s); setTimeout(s,0); return ()=>{ const i=subs.indexOf(s); if(i>=0) subs.splice(i,1); }; };
   const changed=()=>setTimeout(()=>subs.slice().forEach(s=>s()),0);
   const doc=path=>({
     id:path.split('/')[1],
@@ -954,17 +956,17 @@ function makePreviewDb(){
     set:async(v,o)=>{ store[path]=apply(o&&o.merge?(store[path]||{}):{},v); changed(); },
     update:async v=>{ if(!(path in store)) throw Object.assign(new Error('No document to update'),{code:'not-found'}); store[path]=apply(clone(store[path])||{},v); changed(); },
     delete:async()=>{ delete store[path]; changed(); },
-    onSnapshot:(cb,fail)=>listen(()=>snap(path),cb,openTo(path),fail)
+    onSnapshot:(...a)=>listen(()=>snap(path),fns(a),openTo(path))
   });
   const all=name=>({docs:Object.keys(store).filter(p=>p.startsWith(name+'/')).map(snap)});
   let next=1;
   return {
   batch:()=>{ const ops=[]; return {set:(d,v,o)=>{ ops.push(()=>d.set(v,o)); },update:(d,v)=>{ ops.push(()=>d.update(v)); },delete:d=>{ ops.push(()=>d.delete()); },commit:async()=>{ for(const f of ops) await f(); }}; },
   collection:name=>({
-    where:(field,op,value)=>({onSnapshot:(cb,fail)=>listen(()=>({docs:all(name).docs.filter(x=>x.data()[field]===value)}),cb,isGrace()||(!!previewAuth.user&&field==='uid'&&value===previewAuth.user.uid),fail)}),
+    where:(field,op,value)=>({onSnapshot:(...a)=>listen(()=>({docs:all(name).docs.filter(x=>x.data()[field]===value)}),fns(a),isGrace()||(!!previewAuth.user&&field==='uid'&&value===previewAuth.user.uid))}),
     doc:id=>doc(name+'/'+(id||'n'+next++)),
     add:async v=>{ const d=doc(name+'/n'+next++); await d.set(v); return d; },
-    onSnapshot:(cb,fail)=>listen(()=>all(name),cb,isGrace(),fail)
+    onSnapshot:(...a)=>listen(()=>all(name),fns(a),isGrace())
   })};
 }
 if(PREVIEW_MODE){
@@ -1106,11 +1108,20 @@ function startAuth(){
 }
 
 // ---------- firestore ----------
+// On a bad connection the database first answers "nothing here" from the phone's own empty memory.
+// Wait for the real answer, or a client could be mistaken for Grace and booked times could look open.
+function fromServer(ref,cb,fail){
+  let ready=false;
+  return ref.onSnapshot({includeMetadataChanges:true},s=>{ if(!(s.metadata&&s.metadata.fromCache)) ready=true; if(ready) cb(s); },fail);
+}
 function startAdminSync(user){
-  unsubRequests=requestsCollection.onSnapshot(function(snapshot){
+  if(!myUnsubs.length) myStart(user); // a client's classes load at the same time, not after this check
+  unsubRequests=fromServer(requestsCollection,function(snapshot){
     if(currentUser!==user) return;
+    if(isAdmin&&snapshot.metadata&&!snapshot.docChanges().length) return;
     allRequests=snapshot.docs.map(doc=>Object.assign({id:doc.id},doc.data()));
     if(!isAdmin){
+      myStop();
       setAdmin(true);
       startAdminExtras();
       if(wantDashboard||document.getElementById('view-my').classList.contains('active')){ wantDashboard=false; showView('dashboard'); }
@@ -1122,15 +1133,18 @@ function startAdminSync(user){
     chRefresh(); chPublish();
   }, function(err){
     if(currentUser!==user) return;
-    if(err.code!=='permission-denied'){
-      console.error(err);
-      if(isAdmin||wantDashboard) alert('Could not load bookings: '+err.message);
-    } else if(wantDashboard){
-      alert('That Google account does not have access to the dashboard.');
-      auth.signOut();
-    } else myStart(user);
+    const denied=err.code==='permission-denied', wanted=wantDashboard;
     wantDashboard=false;
-    if(isAdmin){ stopAdminSync(); setAdmin(false); chAuthChanged(); }
+    if(!denied){
+      console.error(err);
+      if(isAdmin||wanted) alert('Could not load bookings: '+err.message);
+    } else if(wanted){
+      alert('That Google account does not have access to the dashboard.');
+      auth.signOut(); return;
+    }
+    if(isAdmin){ stopAdminSync(); setAdmin(false); myReset(); myStart(user); chAuthChanged(); }
+    if(denied){ myIsClient=true; prefillBooking(); myRefresh(); }
+    else setTimeout(()=>{ if(currentUser===user&&!isAdmin&&!myIsClient){ stopAdminSync(); startAdminSync(user); } },3000);
   });
 }
 function startAdminExtras(){
@@ -2514,16 +2528,22 @@ async function submitClientDlg(){
 // ---------- my classes (a client's own page) ----------
 // clientProfiles/<uid>             private to that person and Grace: name, weekly goal, other contact info
 // clientClasses/<uid>_<requestId>  private to that person and Grace: date, time, class type and status only.
+// clientHistory/<email>            private to whoever signs in with that Google email, and Grace: the same few details for
+//                                  classes booked without signing in, ready before their first sign-in.
 // Clients never read `requests`: Grace's dashboard copies over just what they need.
 const profilesCollection = db.collection('clientProfiles');
 const clientClassesCollection = db.collection('clientClasses');
-let myProfile, myClasses=null, myError='', myCreating=false, myEditGoal=false, myUnsubs=[], myWasSignedIn=false; // the signed-in client
-let allProfiles=null, allClientClasses=null, linkTimer=null; // Grace only
+const historyCollection = db.collection('clientHistory');
+let myProfile, myClasses=null, myBooked=null, myHistory=null, myError='', myCreating=false, myEditGoal=false, myUnsubs=[], myWasSignedIn=false, myIsClient=false, mySlow=false, mySlowTimer=null; // the signed-in client
+let allProfiles=null, allClientClasses=null, allHistory=null, linkTimer=null; // Grace only
 
+function myStop(){
+  myUnsubs.forEach(f=>f()); myUnsubs=[]; clearTimeout(mySlowTimer);
+  myProfile=undefined; myClasses=myBooked=myHistory=null; myError=''; myCreating=false; myEditGoal=false; myIsClient=false; mySlow=false;
+}
 function myReset(){
-  myUnsubs.forEach(f=>f()); myUnsubs=[];
-  myProfile=undefined; myClasses=null; myError=''; myCreating=false; myEditGoal=false;
-  allProfiles=null; allClientClasses=null; clearTimeout(linkTimer);
+  myStop();
+  allProfiles=null; allClientClasses=null; allHistory=null; clearTimeout(linkTimer);
   document.getElementById('linkRequests').innerHTML='';
   if(!currentUser&&myWasSignedIn) ['r_name','r_contact','chj_name','chj_contact'].forEach(id=>{ document.getElementById(id).value=''; }); // shared devices
   myWasSignedIn=!!currentUser;
@@ -2531,11 +2551,29 @@ function myReset(){
   renderBookAccount(); myRefresh();
 }
 function myFail(err){ console.error(err); myError='Your classes could not load. Check your connection and refresh.'; myRefresh(); }
+function myLoading(){ return !myProfile||!myClasses; }
 function myStart(user){
   const uid=user.uid;
-  myUnsubs.push(profilesCollection.doc(uid).onSnapshot(d=>{ myProfile=d.exists?d.data():null; myRefresh(); },myFail));
-  myUnsubs.push(clientClassesCollection.where('uid','==',uid).onSnapshot(s=>{ myClasses=s.docs.map(d=>d.data()); myRefresh(); },myFail));
-  prefillBooking();
+  myUnsubs.push(fromServer(profilesCollection.doc(uid),d=>{ myProfile=d.exists?d.data():null; if(myIsClient) prefillBooking(); myRefresh(); },myFail));
+  myUnsubs.push(fromServer(clientClassesCollection.where('uid','==',uid),s=>{ myBooked=s.docs.map(d=>d.data()); myCombine(); },myFail));
+  myUnsubs.push(fromServer(historyCollection.doc(user.email.toLowerCase()),d=>{ myHistory=d.exists?(d.data().classes||{}):{}; myCombine(); },
+    err=>{ console.error('Could not load older classes',err); myHistory={}; myCombine(); }));
+  mySlowTimer=setTimeout(()=>{
+    if(currentUser!==user||isAdmin||!myLoading()) return;
+    mySlow=true; myRefresh();
+    if(!PREVIEW_MODE) db.disableNetwork().then(()=>db.enableNetwork()).catch(console.error); // a stuck connection starts fresh
+  },8000);
+}
+function myCombine(){ // the same class can be in both lists: count it once
+  if(!myBooked||!myHistory) return;
+  const have=new Set(myBooked.map(k=>k.requestId));
+  myClasses=myBooked.concat(Object.values(myHistory).filter(k=>k&&!have.has(k.requestId)).map(k=>Object.assign({},k,{equipment:Array.isArray(k.equipment)?k.equipment:[]})));
+  myRefresh();
+}
+function myWait(text){
+  return '<div class="empty">'+(mySlow
+    ? '<p>This is taking longer than usual. Your classes are safe.</p><button type="button" class="secondary" onclick="location.reload()">Try again</button>'
+    : text)+'</div>';
 }
 function myRefresh(){ if(document.getElementById('view-my').classList.contains('active')) renderMy(); }
 
@@ -2618,9 +2656,9 @@ function myHTML(){
     '<p>See your next class, set a weekly goal and keep up with your challenges.</p>'+
     '<button type="button" class="primary" onclick="signInWithGoogle()">Continue with Google</button>'+
     '<p class="hint">Only you and Grace can see this page. You can still book without signing in.</p></div>';
-  if(myError) return '<div class="warning">'+myError+'</div>';
-  if(myProfile===undefined||!myClasses) return '<div class="empty">Loading your classes…</div>';
-  if(myProfile===null){ myCreate(); return '<div class="empty">Setting up your page…</div>'; }
+  if(myError) return '<div class="warning">'+myError+' <button type="button" class="linkish" onclick="location.reload()">Try again</button></div>';
+  if(myProfile===undefined||!myClasses||(myProfile===null&&!myIsClient)) return myWait('Loading your classes…');
+  if(myProfile===null){ myCreate(); return myWait('Setting up your page…'); }
 
   const done=myDone(), today=toYMD(new Date()), goal=Number(myProfile.weeklyGoal)||0;
   const live=myTimed().filter(k=>['pending','confirmed'].includes(k.status));
@@ -2663,7 +2701,7 @@ function myHTML(){
 
   h+='<details class="my-box" id="myPast"><summary>Past classes ('+done.length+')</summary>'+
     (done.length?done.map(k=>'<div class="my-row"><span>'+formatDate(k.date)+'<small>'+escapeHtml(k.label)+'</small></span></div>').join(''):'<p>Classes appear here once they\'re confirmed and finished.</p>')+
-    '<p class="hint">Only classes with Grace count here and toward your weekly goal. Classes you booked before signing in appear after Grace next opens her dashboard.</p></details>';
+    '<p class="hint">Only classes with Grace count here and toward your weekly goal. Classes booked without signing in appear after Grace next opens her dashboard.</p></details>';
 
   const typed=chContactKey(myProfile.contact), linked=typed&&typed===myProfile.okContact;
   h+='<details class="my-box" id="myLink"><summary>Missing some classes?</summary>'+
@@ -2707,6 +2745,7 @@ function startClientLinks(){
   myUnsubs.push(hiddenClientsDoc.onSnapshot(d=>{ hiddenClients=d.exists?(d.data()||{}):{}; if(document.getElementById('view-clients').classList.contains('active')) renderClients(); },fail));
   myUnsubs.push(profilesCollection.onSnapshot(s=>{ allProfiles=s.docs.map(d=>d.data()); queueLinks(); },fail));
   myUnsubs.push(clientClassesCollection.onSnapshot(s=>{ allClientClasses={}; s.docs.forEach(d=>{ allClientClasses[d.id]=d.data(); }); queueLinks(); },fail));
+  myUnsubs.push(historyCollection.onSnapshot(s=>{ allHistory={}; s.docs.forEach(d=>{ allHistory[d.id]=d.data().classes||{}; }); queueLinks(); },fail));
 }
 function bookingKeys(r){
   return [r.clientContact,r.clientEmail,r.clientPhone].filter(Boolean)
@@ -2718,7 +2757,7 @@ function bookingOwners(r){
   const keys=bookingKeys(r);
   return allProfiles.filter(p=>keys.includes(chContactKey(p.email))||(p.okContact&&keys.includes(p.okContact))).map(p=>p.uid);
 }
-function queueLinks(){ clearTimeout(linkTimer); linkTimer=setTimeout(syncClientClasses,400); renderLinkRequests(); }
+function queueLinks(){ clearTimeout(linkTimer); linkTimer=setTimeout(()=>{ syncClientClasses(); syncHistory(); },400); renderLinkRequests(); }
 function syncClientClasses(){
   if(!isAdmin||!allProfiles||!allClientClasses) return;
   const want={}, flat=k=>JSON.stringify([k.uid,k.requestId,k.date,k.time,k.classType,k.format,k.equipment,k.status]);
@@ -2735,6 +2774,19 @@ function syncClientClasses(){
     // a brand-new booking can arrive here before its request does, so check it's really gone
     else requestsCollection.doc(k.requestId).get().then(d=>d.exists?null:drop()).catch(oops);
   });
+}
+function syncHistory(){
+  if(!isAdmin||!allHistory) return;
+  const want={}, oops=err=>console.error('Could not update a client\'s older classes',err);
+  const flat=c=>JSON.stringify(Object.keys(c).sort().map(id=>{ const k=c[id]; return [id,k.date,k.time,k.classType,k.format,k.equipment,k.status]; }));
+  allRequests.filter(r=>!r.uid).forEach(r=>new Set(bookingKeys(r).filter(k=>/^[^\s@\/]+@[^\s@\/]+$/.test(k))).forEach(email=>{
+    const k=classCopy('',r.id,r); delete k.uid; (want[email]=want[email]||{})[r.id]=k;
+  }));
+  Object.entries(want).forEach(([email,classes])=>{
+    if(allHistory[email]&&flat(allHistory[email])===flat(classes)) return;
+    allHistory[email]=classes; historyCollection.doc(email).set({classes}).catch(oops);
+  });
+  Object.keys(allHistory).filter(email=>!want[email]).forEach(email=>{ delete allHistory[email]; historyCollection.doc(email).delete().catch(oops); });
 }
 function renderLinkRequests(){
   const el=document.getElementById('linkRequests'); if(!isAdmin||!allProfiles){ el.innerHTML=''; return; }
